@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "cruiser_squadron",
+  "title": "Cruiser Squadron Clash (2v2)",
+  "description": "Two Federation Heavy Cruisers engage two Klingon D7 Battlecruisers at cruising speed.",
+  "map_cols": 32,
+  "map_rows": 22,
+  "rules": {
+    "enable_seeking_weapons": true,
+    "turn_limit": 10
+  },
+  "units": [
+    {
+      "unit_id": "fed_ca_1",
+      "ship_id": "fed_ca_cadet",
+      "owner": "FED",
+      "name": "USS Enterprise",
+      "color": "#38bdf8",
+      "hex": "0609",
+      "facing": "B",
+      "initial_speed": 10
+    },
+    {
+      "unit_id": "fed_ca_2",
+      "ship_id": "fed_ca_cadet",
+      "owner": "FED",
+      "name": "USS Lexington",
+      "color": "#0ea5e9",
+      "hex": "0613",
+      "facing": "B",
+      "initial_speed": 10
+    },
+    {
+      "unit_id": "klingon_d7_1",
+      "ship_id": "klingon_d7_cadet",
+      "owner": "KLINGON",
+      "name": "IKV Klothos",
+      "color": "#f87171",
+      "hex": "2409",
+      "facing": "E",
+      "initial_speed": 10
+    },
+    {
+      "unit_id": "klingon_d7_2",
+      "ship_id": "klingon_d7_cadet",
+      "owner": "KLINGON",
+      "name": "IKV Devisor",
+      "color": "#ef4444",
+      "hex": "2413",
+      "facing": "E",
+      "initial_speed": 10
+    }
+  ]
+}

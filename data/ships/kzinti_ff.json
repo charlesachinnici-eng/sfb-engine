@@ -1,0 +1,65 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 39 — R5.8 Kzinti Frigate (base hull). Size Class 4, Move Cost 1/3. C-10 refit adds 2 extra drone racks. Disruptor max range 15.",
+  "schema_version": "1.0",
+  "ship_id": "kzinti_ff",
+  "empire": "Kzinti",
+  "class_abbr": "FF",
+  "name": "Kzinti FF",
+  "size_class": 4,
+  "move_cost": "1/3",
+  "turn_mode_category": "A",
+  "breakdown_rating": 5,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 18,
+    "2": 15,
+    "3": 12,
+    "4": 10,
+    "5": 12,
+    "6": 15
+  },
+  "power": {
+    "warp_engines": { "left_warp": 5, "center_warp": 5, "right_warp": 5 },
+    "impulse": 2,
+    "reactors": 2,
+    "batteries": 2,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_2", "type": "PH3", "arcs": ["LS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_3", "type": "PH3", "arcs": ["RS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["360"], "standard_cost_per_turn": "1" },
+    {
+      "id": "disr_a", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    { "id": "drone_1", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_2", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    {
+  "id": "add_1",
+  "type": "ADD",
+  "arcs": ["360"],
+  "ammo_capacity": 6
+}
+  ],
+  "systems": {
+    "fwd_hull": 4,
+    "aft_hull": 4,
+    "bridge": 1,
+    "aux_con": 1,
+    "emer_bridge": 1,
+    "sensor_track": [6, 6, 3, 0],
+    "scanner_track": [0, 1, 4, 9],
+    "damage_control_track": [2, 2, 2, 0],
+    "transporters": 2,
+    "tractors": 1,
+    "labs": 2,
+    "shuttles": 1,
+    "probes": 1,
+    "excess_damage": 4
+  },
+  "secret_tracks": { "crew_units": 10, "boarding_parties": 6, "probes_ammo": 5, "t_bombs": 2 }
+}

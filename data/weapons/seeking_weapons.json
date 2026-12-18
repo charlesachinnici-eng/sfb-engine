@@ -1,0 +1,93 @@
+{
+  "_note": "Seeking weapon parameters. Drone from (A4.3); Plasma warhead decay & bolt tables from Captain's Basic Set SSD Book (2011).",
+  "DRONE": {
+    "speed": 20,
+    "hp": 4,
+    "warhead": 12,
+    "turn_mode": 1,
+    "rack_capacity": 4,
+    "launches_per_turn": 1,
+    "launch_cooldown_impulses": 8,
+    "endurance_impulses": 96
+  },
+  "PLASMA_F": {
+    "speed": 32,
+    "turn_mode": 1,
+    "arming_schedule": [1, 4],
+    "hold_cost": 1,
+    "warhead_by_range": [
+      { "max_range": 5,  "warhead": 20 },
+      { "max_range": 10, "warhead": 15 },
+      { "max_range": 12, "warhead": 10 },
+      { "max_range": 14, "warhead": 5 },
+      { "max_range": 15, "warhead": 1 }
+    ],
+    "bolt_to_hit": [
+      { "max_range": 5,  "max_roll": 4 },
+      { "max_range": 10, "max_roll": 3 },
+      { "max_range": 15, "max_roll": 2 }
+    ]
+  },
+  "PLASMA_G": {
+    "speed": 32,
+    "turn_mode": 1,
+    "arming_schedule": [2, 2, 3],
+    "hold_cost": 1,
+    "warhead_by_range": [
+      { "max_range": 5,  "warhead": 20 },
+      { "max_range": 10, "warhead": 20 },
+      { "max_range": 15, "warhead": 15 },
+      { "max_range": 18, "warhead": 10 },
+      { "max_range": 19, "warhead": 5 },
+      { "max_range": 20, "warhead": 1 }
+    ],
+    "bolt_to_hit": [
+      { "max_range": 5,  "max_roll": 4 },
+      { "max_range": 10, "max_roll": 3 },
+      { "max_range": 20, "max_roll": 2 }
+    ]
+  },
+  "PLASMA_S": {
+    "speed": 32,
+    "turn_mode": 1,
+    "arming_schedule": [2, 2, 4],
+    "hold_cost": 2,
+    "warhead_by_range": [
+      { "max_range": 5,  "warhead": 30 },
+      { "max_range": 10, "warhead": 30 },
+      { "max_range": 15, "warhead": 22 },
+      { "max_range": 20, "warhead": 15 },
+      { "max_range": 23, "warhead": 10 },
+      { "max_range": 24, "warhead": 5 },
+      { "max_range": 25, "warhead": 1 }
+    ],
+    "bolt_to_hit": [
+      { "max_range": 5,  "max_roll": 4 },
+      { "max_range": 10, "max_roll": 3 },
+      { "max_range": 20, "max_roll": 2 },
+      { "max_range": 25, "max_roll": 1 }
+    ]
+  },
+  "PLASMA_R": {
+    "speed": 32,
+    "turn_mode": 1,
+    "arming_schedule": [2, 2, 5],
+    "hold_cost": 2,
+    "warhead_by_range": [
+      { "max_range": 5,  "warhead": 50 },
+      { "max_range": 10, "warhead": 50 },
+      { "max_range": 15, "warhead": 35 },
+      { "max_range": 20, "warhead": 25 },
+      { "max_range": 25, "warhead": 20 },
+      { "max_range": 28, "warhead": 10 },
+      { "max_range": 29, "warhead": 5 },
+      { "max_range": 30, "warhead": 1 }
+    ],
+    "bolt_to_hit": [
+      { "max_range": 5,  "max_roll": 4 },
+      { "max_range": 10, "max_roll": 3 },
+      { "max_range": 20, "max_roll": 2 },
+      { "max_range": 25, "max_roll": 1 }
+    ]
+  }
+}

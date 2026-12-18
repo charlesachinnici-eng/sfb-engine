@@ -1,0 +1,95 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 27 — R3.2 Klingon C9 Dreadnought (base hull). Size Class 2, Move Cost 1.5 (3/2). B-Refit adds shaded shield boxes and 1 ADD; K-Refit upgrades PH-2K boxes (#3-#6) to PH-1.",
+  "schema_version": "1.0",
+  "ship_id": "klingon_c9",
+  "empire": "Klingon",
+  "class_abbr": "C9",
+  "name": "Klingon C9",
+  "size_class": 2,
+  "move_cost": "3/2",
+  "turn_mode_category": "D",
+  "breakdown_rating": 3,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 30,
+    "2": 24,
+    "3": 20,
+    "4": 20,
+    "5": 20,
+    "6": 24
+  },
+  "power": {
+    "warp_engines": { "left_warp": 15, "center_warp": 15, "right_warp": 15 },
+    "impulse": 6,
+    "reactors": 4,
+    "batteries": 6,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph2_3", "type": "PH2", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_4", "type": "PH2", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_5", "type": "PH2", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_6", "type": "PH2", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_7", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_8", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_9", "type": "PH2", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_10", "type": "PH2", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_11", "type": "PH2", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_12", "type": "PH2", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    {
+      "id": "disr_a", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_b", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_c", "type": "DISRUPTOR", "arcs": ["FX"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_d", "type": "DISRUPTOR", "arcs": ["FX"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_e", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_f", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    { "id": "drone_1", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_2", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_3", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_4", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 }
+  ],
+  "systems": {
+    "fwd_hull": 8,
+    "aft_hull": 10,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "security": 6,
+    "sensor_track": [6, 6, 6, 5, 3, 2, 1, 0],
+    "scanner_track": [0, 0, 0, 1, 2, 3, 5, 9],
+    "damage_control_track": [6, 6, 4, 4, 2, 2, 2, 0],
+    "transporters": 6,
+    "tractors": 5,
+    "labs": 6,
+    "shuttles": 4,
+    "probes": 1,
+    "excess_damage": 10
+  },
+  "secret_tracks": { "crew_units": 60, "boarding_parties": 20, "probes_ammo": 5, "t_bombs": 6 }
+}

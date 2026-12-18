@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFB Scenario Builder · Map &amp; Terrain Editor</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --card: #0f172a; --border: #1e293b;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --danger: #f87171; --ok: #34d399; --warn: #fbbf24; --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg); color: var(--text);
+      display: grid; grid-template-columns: 1fr 440px; min-height: 100vh;
+    }
+    main { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    aside {
+      background: var(--panel); border-left: 1px solid var(--border);
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 14px; color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+    .card h2 {
+      margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase;
+      color: var(--accent); letter-spacing: 0.08em;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .field label { color: var(--muted); }
+    .field input[type="text"], .field input[type="number"], .field select { width: 170px; }
+    input, select, button, textarea {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      border-radius: 4px; padding: 5px 7px; font-family: inherit; font-size: 12px;
+    }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button.primary { background: #0369a1; border-color: var(--accent); }
+    button.ok-btn { background: #065f46; border-color: var(--ok); }
+    button.warn-btn { background: #78350f; border-color: var(--warn); color: #fef3c7; }
+    button.danger-btn { background: #7f1d1d; border-color: var(--danger); color: #fee2e2; }
+    button.purple-btn { background: #4c1d95; border-color: var(--purple); color: #f3e8ff; }
+    button.small { font-size: 10px; padding: 3px 7px; }
+    button.mode-btn.active {
+      background: #0369a1; border-color: var(--accent); color: #f8fafc; font-weight: bold;
+    }
+    a.nav-link { color: var(--accent); text-decoration: none; font-size: 11px; }
+    a.nav-link:hover { text-decoration: underline; }
+
+    /* Interactive Map Canvas */
+    .toolbar-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    }
+    .map-wrap {
+      background: radial-gradient(circle, #0f172a 0%, #060a14 100%);
+      border: 1px solid var(--border); border-radius: 6px; overflow: auto;
+      max-height: 520px; padding: 6px;
+    }
+    svg#scenario-map { display: block; width: 100%; height: auto; user-select: none; cursor: crosshair; }
+    .hex-cell { fill: rgba(15, 23, 42, 0.55); stroke: #1e293b; stroke-width: 1; }
+    .hex-cell:hover { fill: rgba(56, 189, 248, 0.22); stroke: #38bdf8; }
+    .hex-label { fill: #475569; font-size: 8px; text-anchor: middle; pointer-events: none; }
+    #map-hint { font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+
+    /* Units & Terrain Lists */
+    .unit-card {
+      border: 1px solid #1e293b; background: #111827; border-radius: 4px;
+      padding: 8px; margin-bottom: 6px; font-size: 11px;
+    }
+    .unit-card.selected { border-color: var(--accent); background: #0c1a30; }
+    .unit-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .unit-grid input, .unit-grid select { font-size: 11px; padding: 3px 5px; }
+
+    #terrain-chips {
+      display: flex; flex-wrap: wrap; gap: 5px; max-height: 120px;
+      overflow-y: auto; margin-top: 6px;
+    }
+    .t-chip {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 10px;
+      padding: 2px 6px; border-radius: 4px; border: 1px solid #334155; background: #1e293b;
+    }
+    .t-chip.planet { border-color: #60a5fa; color: #bfdbfe; background: rgba(29, 78, 216, 0.28); }
+    .t-chip.asteroid { border-color: #a8a29e; color: #e7e5e4; background: rgba(120, 113, 108, 0.28); }
+    .t-chip button {
+      border: none; background: transparent; color: var(--danger);
+      padding: 0 2px; font-size: 11px; line-height: 1;
+    }
+
+    textarea#json-preview {
+      flex: 1; min-height: 290px; width: 100%; resize: vertical;
+      background: #060a14; color: #93c5fd; font-size: 11px; line-height: 1.4;
+    }
+    .msg-ok { color: var(--ok); font-size: 11px; min-height: 16px; }
+    .msg-err { color: var(--danger); font-size: 11px; min-height: 16px; }
+
+    @media (max-width: 1024px) {
+      body { grid-template-columns: 1fr; }
+      aside { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <h1>SFB Scenario Builder · Map &amp; Terrain (P2.0)</h1>
+      <div class="row">
+        <select id="scenario-select"></select>
+        <button id="btn-load-scen" class="small">Load</button>
+        <button id="btn-new-scen" class="small">+ New Scenario</button>
+        <a href="/" class="nav-link">Tactical Map</a>
+        <a href="/shipbuilder" class="nav-link">Shipbuilder</a>
+      </div>
+    </div>
+
+    <!-- Interactive Hex Map & Terrain Brush Controls -->
+    <div class="card">
+      <h2>
+        <span>Tactical Map Placement</span>
+        <span id="terrain-counts" style="font-weight:normal;color:var(--muted);font-size:10px;">Planets: 0 · Asteroids: 0</span>
+      </h2>
+
+      <div class="toolbar-row">
+        <div class="row" id="paint-modes">
+          <span style="font-size:10px;color:var(--muted);">Click Mode:</span>
+          <button class="small mode-btn active" data-mode="PLANET">Paint Planet</button>
+          <button class="small mode-btn" data-mode="ASTEROID">Paint Asteroid</button>
+          <button class="small mode-btn" data-mode="ERASE">Erase Terrain</button>
+          <button class="small mode-btn" data-mode="UNIT">Move Selected Unit</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="row">
+          <span style="font-size:10px;color:var(--muted);">Terrain Presets:</span>
+          <button id="preset-center-planet" class="small primary">Central Planet</button>
+          <button id="preset-twin-planets" class="small primary">Twin Planets</button>
+          <button id="preset-asteroid-belt" class="small warn-btn">Asteroid Belt</button>
+          <button id="preset-planet-field" class="small purple-btn">Planet + Asteroids</button>
+          <button id="preset-clear-terrain" class="small danger-btn">Clear Terrain</button>
+        </div>
+      </div>
+
+      <div class="map-wrap">
+        <svg id="scenario-map"></svg>
+      </div>
+      <div id="map-hint">Click any hex to place or toggle terrain. Drag to paint Asteroid belts or erase.</div>
+    </div>
+
+    <!-- Metadata & Rules -->
+    <div class="grid2">
+      <div class="card">
+        <h2>Scenario Metadata</h2>
+        <div class="field"><label>Scenario ID</label><input id="scen-id" type="text" /></div>
+        <div class="field"><label>Title</label><input id="scen-title" type="text" /></div>
+        <div class="field"><label>Description</label><input id="scen-desc" type="text" /></div>
+      </div>
+
+      <div class="card">
+        <h2>Map &amp; Rules</h2>
+        <div class="field"><label>Map Columns (6–80)</label><input id="scen-cols" type="number" min="6" max="80" /></div>
+        <div class="field"><label>Map Rows (6–80)</label><input id="scen-rows" type="number" min="6" max="80" /></div>
+        <div class="field"><label>Turn Limit (blank=none)</label><input id="scen-turnlimit" type="number" min="1" max="200" placeholder="None" /></div>
+        <div class="field">
+          <label for="scen-seeking">Seeking Weapons</label>
+          <input id="scen-seeking" type="checkbox" style="width:auto;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Units Editor -->
+    <div class="card">
+      <h2>
+        <span>Starting Units</span>
+        <button id="btn-add-unit" class="small primary">+ Add Unit</button>
+      </h2>
+      <div id="units-list"></div>
+    </div>
+  </main>
+
+  <aside>
+    <!-- Manual Terrain Entry & Active Hex Chips -->
+    <div class="card">
+      <h2>Terrain Hexes (P2.0)</h2>
+      <div class="row">
+        <input id="manual-terrain-hex" type="text" maxlength="4" placeholder="Hex (e.g. 1409)" style="width:120px;font-size:11px;" />
+        <select id="manual-terrain-type" style="flex:1;font-size:11px;">
+          <option value="PLANET">PLANET (Impassable / Blocks LoF)</option>
+          <option value="ASTEROID">ASTEROID (Hazard / +1 Shift)</option>
+        </select>
+        <button id="btn-add-terrain" class="small primary">Set</button>
+      </div>
+      <div id="terrain-chips"></div>
+    </div>
+
+    <div class="row">
+      <button id="btn-validate" class="primary">Validate</button>
+      <button id="btn-save" class="ok-btn">Save to data/scenarios</button>
+      <button id="btn-apply-json" class="small" title="Parse manual edits from JSON below">Apply JSON</button>
+    </div>
+    <div id="status-msg" class="msg-ok"></div>
+    <textarea id="json-preview" spellcheck="false"></textarea>
+  </aside>
+
+  <script src="/static/scenariobuilder.js"></script>
+</body>
+</html>

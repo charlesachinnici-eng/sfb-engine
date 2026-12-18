@@ -1,0 +1,74 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 15 — R2.6 Federation Destroyer (base hull). DD+ refit adds 2x PH-3 (LS/RS) and replaces 4 Labs with 4 AWRs. Center Hull (10) split 5/5 between fwd_hull and aft_hull for DAC.",
+  "schema_version": "1.0",
+  "ship_id": "fed_dd",
+  "empire": "Federation",
+  "class_abbr": "DD",
+  "name": "Fed DD",
+  "size_class": 4,
+  "move_cost": "1/2",
+  "turn_mode_category": "C",
+  "breakdown_rating": 3,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 24,
+    "2": 20,
+    "3": 18,
+    "4": 18,
+    "5": 18,
+    "6": 20
+  },
+  "power": {
+    "warp_engines": { "center_warp": 15 },
+    "impulse": 4,
+    "reactors": 0,
+    "batteries": 2,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FX"], "arc_profile": "FH", "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FX"], "arc_profile": "FH", "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_5", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_6", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    {
+      "id": "phot_a", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    },
+    {
+      "id": "phot_b", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    },
+    {
+      "id": "phot_c", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    },
+    {
+      "id": "phot_d", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    }
+  ],
+  "systems": {
+    "fwd_hull": 5,
+    "aft_hull": 5,
+    "bridge": 2,
+    "aux_con": 1,
+    "emer_bridge": 1,
+    "sensor_track": [6, 6, 5, 3, 1, 0],
+    "scanner_track": [0, 0, 1, 3, 5, 9],
+    "damage_control_track": [2, 2, 2, 2, 0],
+    "transporters": 2,
+    "tractors": 1,
+    "labs": 8,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 5
+  },
+  "secret_tracks": { "crew_units": 20, "boarding_parties": 6, "probes_ammo": 5, "t_bombs": 2 }
+}

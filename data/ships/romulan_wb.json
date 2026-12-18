@@ -1,0 +1,56 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 19 — R4.2 Romulan Warbird Cruiser (Plus Refit). Sublight-only ship (0 warp, 10 impulse) with 10 armor boxes and Cloaking Device (cost 1; cloak rules not yet active). Center Hull (6) split 3/3 between fwd_hull and aft_hull for DAC.",
+  "schema_version": "1.0",
+  "ship_id": "romulan_wb",
+  "empire": "Romulan",
+  "class_abbr": "WB",
+  "name": "Romulan Warbird",
+  "size_class": 3,
+  "move_cost": "1",
+  "turn_mode_category": "A",
+  "breakdown_rating": 6,
+  "nimble": false,
+  "armor_boxes": 10,
+  "shields": {
+    "1": 24,
+    "2": 18,
+    "3": 16,
+    "4": 16,
+    "5": 16,
+    "6": 18
+  },
+  "power": {
+    "warp_engines": {},
+    "impulse": 10,
+    "reactors": 4,
+    "batteries": 2,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["LF", "RF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["LF", "RF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LF", "RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["LF", "RF", "R"], "standard_cost_per_turn": "1" },
+    {
+      "id": "pl_r_a", "type": "PLASMA_R", "arcs": ["FA"],
+      "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    }
+  ],
+  "systems": {
+    "fwd_hull": 3,
+    "aft_hull": 3,
+    "bridge": 2,
+    "aux_con": 0,
+    "emer_bridge": 0,
+    "sensor_track": [6, 6, 5, 4, 2, 0],
+    "scanner_track": [0, 0, 0, 3, 6, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 2,
+    "tractors": 2,
+    "labs": 2,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 5
+  },
+  "secret_tracks": { "crew_units": 10, "boarding_parties": 5, "probes_ammo": 5, "t_bombs": 4, "cloak_cost": 1 }
+}

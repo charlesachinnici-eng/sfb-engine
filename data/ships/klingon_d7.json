@@ -1,0 +1,86 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 29 — R3.4 Klingon D7 Battlecruiser (base hull). B-Refit changes shields #3/#4/#5 to 22/20/22 and adds 1 ADD; K-Refit upgrades ph2_f1..ph2_f3 to PH1.",
+  "schema_version": "1.0",
+  "ship_id": "klingon_d7_cadet",
+  "empire": "Klingon",
+  "class_abbr": "D7",
+  "name": "Klingon D7",
+  "size_class": 3,
+  "move_cost": "1",
+  "turn_mode_category": "B",
+  "breakdown_rating": 5,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 30,
+    "2": 22,
+    "3": 16,
+    "4": 16,
+    "5": 16,
+    "6": 22
+  },
+  "power": {
+    "warp_engines": { "left_warp": 15, "right_warp": 15 },
+    "impulse": 5,
+    "reactors": 4,
+    "batteries": 4,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph2_f1", "type": "PH2", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph2_f2", "type": "PH2", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph2_f3", "type": "PH2", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph2_l1", "type": "PH2", "arcs": ["LS"], "arc_profile": "D2.32_LEFT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph2_r1", "type": "PH2", "arcs": ["RS"], "arc_profile": "D2.32_RIGHT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph2_l2", "type": "PH2", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_l3", "type": "PH2", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_r2", "type": "PH2", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_r3", "type": "PH2", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    {
+      "id": "disr_a", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_b", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_c", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_d", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    { "id": "drone_a", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_b", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    {
+  "id": "add_1",
+  "type": "ADD",
+  "arcs": ["360"],
+  "ammo_capacity": 6
+}
+  ],
+  "systems": {
+    "fwd_hull": 6,
+    "aft_hull": 8,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "security": 4,
+    "sensor_track": [6, 6, 5, 3, 1, 0],
+    "scanner_track": [0, 0, 1, 3, 5, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 5,
+    "tractors": 4,
+    "labs": 4,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 5
+  },
+  "secret_tracks": { "crew_units": 40, "boarding_parties": 10, "probes_ammo": 5, "t_bombs": 4 }
+}

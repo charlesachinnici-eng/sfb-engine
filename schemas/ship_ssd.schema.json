@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sfb-engine.local/schemas/ship_ssd.schema.json",
+  "title": "SFB Ship Systems Display (SSD)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ship_id",
+    "empire",
+    "class_abbr",
+    "name",
+    "size_class",
+    "move_cost",
+    "turn_mode_category",
+    "breakdown_rating",
+    "shields",
+    "power",
+    "weapons",
+    "systems"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "ship_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "empire": { "type": "string" },
+    "class_abbr": { "type": "string" },
+    "name": { "type": "string" },
+    "size_class": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "move_cost": {
+      "type": "string",
+      "pattern": "^[0-9]+(/[0-9]+)?$",
+      "description": "Rational warp energy per hex of movement, e.g. '1', '1/2', '3/2'."
+    },
+    "turn_mode_category": {
+      "enum": ["AA", "A", "B", "C", "D", "E", "F"]
+    },
+    "breakdown_rating": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 6,
+      "description": "Minimum 1d6 result that triggers HET breakdown (e.g. 5 means 5-6)."
+    },
+    "nimble": { "type": "boolean", "default": false },
+    "armor_boxes": { "type": "integer", "minimum": 0, "default": 0 },
+    "shields": {
+      "type": "object",
+      "required": ["1", "2", "3", "4", "5", "6"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[1-6]$": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "power": {
+      "type": "object",
+      "required": ["warp_engines", "impulse", "reactors", "batteries"],
+      "properties": {
+        "warp_engines": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 },
+          "description": "Named nacelles (e.g. left_warp, right_warp, center_warp) for DAC targeting."
+        },
+        "impulse": { "type": "integer", "minimum": 0 },
+        "reactors": { "type": "integer", "minimum": 0 },
+        "batteries": { "type": "integer", "minimum": 0 },
+        "battery_capacity": { "type": "string", "default": "1" }
+      }
+    },
+    "weapons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "arcs"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "enum": ["PH1", "PH2", "PH3", "PHOTON", "DISRUPTOR", "DRONE_RACK", "PLASMA_R", "PLASMA_S", "PLASMA_G", "PLASMA_F"]
+          },
+          "arcs": {
+            "type": "array",
+            "items": {
+              "enum": ["LF", "RF", "L", "R", "LR", "RR", "FA", "FX", "RA", "RX", "LS", "RS", "FH", "RH", "360"]
+            }
+          },
+          "arc_profile": {
+            "type": ["string", "null"],
+            "default": null,
+            "description": "Optional special arc rule ID, e.g. 'D2.32_RIGHT_WING' or 'D2.33_KLINGON_FWD'."
+          },
+          "requires_warp_power": { "type": "boolean", "default": false },
+          "arming_turns": { "type": "integer", "minimum": 1, "default": 1 },
+          "standard_cost_per_turn": { "type": "string", "default": "1" },
+          "max_overload_total": { "type": ["string", "null"], "default": null },
+          "hold_cost": { "type": ["string", "null"], "default": null },
+          "ammo_capacity": { "type": ["integer", "null"], "default": null },
+          "svg_box": {
+            "type": "object",
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "systems": {
+      "type": "object",
+      "description": "Public SSD box counts keyed by DAC category (D4.21).",
+      "properties": {
+        "fwd_hull": { "type": "integer", "minimum": 0 },
+        "aft_hull": { "type": "integer", "minimum": 0 },
+        "bridge": { "type": "integer", "minimum": 0 },
+        "aux_con": { "type": "integer", "minimum": 0 },
+        "emer_bridge": { "type": "integer", "minimum": 0 },
+        "sensor_track": { "type": "array", "items": { "type": "integer" } },
+        "scanner_track": { "type": "array", "items": { "type": "integer" } },
+        "damage_control_track": { "type": "array", "items": { "type": "integer" } },
+        "transporters": { "type": "integer", "minimum": 0 },
+        "tractors": { "type": "integer", "minimum": 0 },
+        "labs": { "type": "integer", "minimum": 0 },
+        "shuttles": { "type": "integer", "minimum": 0 },
+        "probes": { "type": "integer", "minimum": 0 },
+        "excess_damage": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "secret_tracks": {
+      "type": "object",
+      "description": "Private SSD tracks hidden from opponents under (D4.14).",
+      "properties": {
+        "crew_units": { "type": "integer", "minimum": 0 },
+        "boarding_parties": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

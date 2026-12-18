@@ -1,0 +1,17 @@
+services:
+  sfb-engine:
+    build: .
+    container_name: sfb-engine
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      SFB_DB_PATH: "/var/lib/sfb/sfb_matches.db"
+    volumes:
+      - sfb_db:/var/lib/sfb
+      - ./data/ships:/app/data/ships
+      - ./data/scenarios:/app/data/scenarios
+
+volumes:
+  sfb_db:

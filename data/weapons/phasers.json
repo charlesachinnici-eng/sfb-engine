@@ -1,0 +1,34 @@
+{
+  "_note": "Exact official Type I, II, and III Phaser tables from Captain's Basic Set SSD Book (2011).",
+  "PH1": [
+    { "max_range": 0,  "damage_by_roll": [9, 8, 7, 6, 5, 4] },
+    { "max_range": 1,  "damage_by_roll": [8, 7, 5, 4, 4, 4] },
+    { "max_range": 2,  "damage_by_roll": [7, 6, 5, 4, 4, 3] },
+    { "max_range": 3,  "damage_by_roll": [6, 5, 4, 4, 4, 3] },
+    { "max_range": 4,  "damage_by_roll": [5, 5, 4, 4, 3, 2] },
+    { "max_range": 5,  "damage_by_roll": [5, 4, 4, 3, 3, 2] },
+    { "max_range": 8,  "damage_by_roll": [4, 3, 3, 2, 1, 0] },
+    { "max_range": 15, "damage_by_roll": [3, 2, 1, 0, 0, 0] },
+    { "max_range": 25, "damage_by_roll": [2, 1, 0, 0, 0, 0] },
+    { "max_range": 50, "damage_by_roll": [1, 1, 0, 0, 0, 0] },
+    { "max_range": 75, "damage_by_roll": [1, 0, 0, 0, 0, 0] }
+  ],
+  "PH2": [
+    { "max_range": 0,  "damage_by_roll": [6, 6, 6, 5, 5, 5] },
+    { "max_range": 1,  "damage_by_roll": [5, 5, 4, 4, 4, 3] },
+    { "max_range": 2,  "damage_by_roll": [5, 4, 4, 4, 3, 3] },
+    { "max_range": 3,  "damage_by_roll": [4, 4, 4, 3, 3, 3] },
+    { "max_range": 8,  "damage_by_roll": [3, 2, 1, 1, 0, 0] },
+    { "max_range": 15, "damage_by_roll": [2, 1, 1, 0, 0, 0] },
+    { "max_range": 30, "damage_by_roll": [1, 1, 0, 0, 0, 0] },
+    { "max_range": 50, "damage_by_roll": [1, 0, 0, 0, 0, 0] }
+  ],
+  "PH3": [
+    { "max_range": 0,  "damage_by_roll": [4, 4, 4, 4, 4, 3] },
+    { "max_range": 1,  "damage_by_roll": [4, 4, 4, 4, 3, 3] },
+    { "max_range": 2,  "damage_by_roll": [4, 4, 4, 3, 2, 1] },
+    { "max_range": 3,  "damage_by_roll": [3, 2, 1, 0, 0, 0] },
+    { "max_range": 8,  "damage_by_roll": [1, 1, 0, 0, 0, 0] },
+    { "max_range": 15, "damage_by_roll": [1, 0, 0, 0, 0, 0] }
+  ]
+}
