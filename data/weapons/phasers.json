@@ -30,5 +30,20 @@
     { "max_range": 3,  "damage_by_roll": [3, 2, 1, 0, 0, 0] },
     { "max_range": 8,  "damage_by_roll": [1, 1, 0, 0, 0, 0] },
     { "max_range": 15, "damage_by_roll": [1, 0, 0, 0, 0, 0] }
+  ],
+  "PH4": [
+    { "max_range": 3,   "damage_by_roll": [20, 20, 20, 20, 15, 15] },
+    { "max_range": 5,   "damage_by_roll": [20, 20, 15, 15, 12, 10] },
+    { "max_range": 6,   "damage_by_roll": [20, 15, 12, 11, 10, 9] },
+    { "max_range": 7,   "damage_by_roll": [15, 12, 11, 10, 9, 8] },
+    { "max_range": 8,   "damage_by_roll": [12, 11, 10, 9, 8, 7] },
+    { "max_range": 9,   "damage_by_roll": [10, 9, 8, 8, 7, 6] },
+    { "max_range": 10,  "damage_by_roll": [8, 8, 7, 6, 5, 5] },
+    { "max_range": 13,  "damage_by_roll": [6, 6, 5, 4, 3, 3] },
+    { "max_range": 17,  "damage_by_roll": [5, 4, 4, 3, 3, 2] },
+    { "max_range": 25,  "damage_by_roll": [4, 3, 2, 1, 1, 0] },
+    { "max_range": 40,  "damage_by_roll": [3, 2, 1, 0, 0, 0] },
+    { "max_range": 70,  "damage_by_roll": [2, 1, 0, 0, 0, 0] },
+    { "max_range": 100, "damage_by_roll": [1, 0, 0, 0, 0, 0] }
   ]
 }

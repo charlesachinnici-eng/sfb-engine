@@ -17,6 +17,7 @@ WeaponType = Literal[
     "PH1",
     "PH2",
     "PH3",
+    "PH4",
     "PHOTON",
     "DISRUPTOR",
     "DRONE_RACK",
@@ -77,8 +78,8 @@ class ShipTemplate(BaseModel):
     empire: str = Field(min_length=1)
     class_abbr: str = Field(min_length=1)
     name: str = Field(min_length=1)
-    size_class: int = Field(ge=1, le=5)
-    move_cost: Energy = Field(gt=0)
+    size_class: int = Field(ge=0)
+    move_cost: Energy = Field(ge=0)
     turn_mode_category: TurnModeCategory
     breakdown_rating: int = Field(ge=1, le=6)
     nimble: bool = False

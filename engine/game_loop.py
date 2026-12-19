@@ -73,7 +73,7 @@ EventCategory = Literal[
     "GAME_OVER",
 ]
 
-PHASER_TYPES = ("PH1", "PH2", "PH3")
+PHASER_TYPES = ("PH1", "PH2", "PH3", "PH4")
 PLASMA_TYPES = ("PLASMA_F", "PLASMA_G", "PLASMA_S", "PLASMA_R")
 HEAVY_TYPES = ("PHOTON", "DISRUPTOR") + PLASMA_TYPES
 SEEKING_LAUNCHER_TYPES = ("DRONE_RACK",)
@@ -473,7 +473,7 @@ class ShipRuntime:
         total = Fraction(0)
         for w in self.weapons:
             if not w.destroyed and w.weapon_type in PHASER_TYPES:
-                total += Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1)
+                total += Fraction(2) if w.weapon_type == "PH4" else (Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1))
         return total
 
     @property
@@ -744,7 +744,7 @@ class ShipRuntime:
                 can_launch = False
                 status = "WEASEL (NO FC)"
             elif w.weapon_type in PHASER_TYPES:
-                cost = Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1)
+                cost = Fraction(2) if w.weapon_type == "PH4" else (Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1))
                 can_fire = (
                     not w.destroyed
                     and not w.fired_this_turn
@@ -1674,7 +1674,7 @@ class GameEngine:
             ship.practical_speed = res.practical_speed
             if ship.active_weasel_id is not None:
                 ship.practical_speed = min(ship.practical_speed, 4)
-            ship.warp_mp = int(eaf.warp_movement / ship.move_cost)
+            ship.warp_mp = int(eaf.warp_movement / ship.move_cost) if ship.move_cost > 0 else 0
             ship.direction = eaf.direction
 
             ew_tag = f" EW {ship.ecm}/{ship.eccm}" if (ship.ecm or ship.eccm) else ""
@@ -4114,7 +4114,7 @@ class GameEngine:
                 return f"(P2.1) Line of fire from {ship.name} to {target.name} is blocked by a Planet."
 
             if w.weapon_type in PHASER_TYPES:
-                cap_needed_by_ship[ship.unit_id] += Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1)
+                cap_needed_by_ship[ship.unit_id] += Fraction(2) if w.weapon_type == "PH4" else (Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1))
             elif w.weapon_type in ADD_TYPES:
                 if w.ammo_remaining <= 0:
                     return f"(E7.1) ADD rack {wid} is out of ammunition."
@@ -4196,7 +4196,7 @@ class GameEngine:
                 loc = f"S#{shield_num}" if is_ship else "(seeking)"
 
                 if w.weapon_type in PHASER_TYPES:
-                    cost = Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1)
+                    cost = Fraction(2) if w.weapon_type == "PH4" else (Fraction(1, 2) if w.weapon_type == "PH3" else Fraction(1))
                     ship.capacitor_energy -= cost
                     dmg = 0 if mod_roll > 6 else lookup_phaser_damage(w.weapon_type, eff_dist, mod_roll, self.phaser_table)
                     if is_cloaked:

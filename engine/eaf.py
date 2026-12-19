@@ -185,7 +185,12 @@ def validate_eaf(eaf: EAFSubmission, ctx: ShipTurnContext) -> EAFValidationResul
         errors.append("(C2.111) Impulse movement allocation must be 0 or 1.")
 
     # 5. Warp Movement & Practical Speed (C2.112, C2.12, C2.16, C2.21)
-    warp_mp_raw = eaf.warp_movement / ctx.move_cost
+    if ctx.move_cost == 0:
+        if eaf.warp_movement > 0:
+            errors.append("Stationary units (move_cost 0) cannot allocate warp movement.")
+        warp_mp_raw = Fraction(0)
+    else:
+        warp_mp_raw = eaf.warp_movement / ctx.move_cost
     if warp_mp_raw.denominator != 1:
         errors.append(
             f"(C2.12) Warp movement energy ({eaf.warp_movement}) must produce a whole number "
@@ -208,6 +213,8 @@ def validate_eaf(eaf: EAFSubmission, ctx: ShipTurnContext) -> EAFValidationResul
         and practical_speed > 0
         and eaf.direction != ctx.prev_direction
     )
+    braking_warp_hexes = (eaf.braking_warp / ctx.move_cost) if ctx.move_cost > 0 else Fraction(0)
+    braking_hexes = braking_warp_hexes + eaf.braking_impulse
     if reversing_now:
         req_braking_warp_eq = Fraction(ctx.prev_practical_speed) * ctx.move_cost
         # 1 point of braking may come from impulse (worth 1 hex regardless of move_cost)
