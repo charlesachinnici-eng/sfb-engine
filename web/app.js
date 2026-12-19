@@ -1,4 +1,4 @@
-() => {
+(() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const HEX_R = 20;
   const SQRT3 = Math.sqrt(3);
@@ -215,7 +215,7 @@ if (endGameBtn) {
     if (!latestState || latestState.phase === "GAME_OVER") return;
     const proposals = latestState.end_game_proposals || [];
     const iProposed = proposals.includes(currentRole);
-    sendMessage({
+    sendWs({
       type: "END_GAME_PROPOSAL",
       action: iProposed ? "CANCEL" : "PROPOSE",
     });
@@ -1290,16 +1290,7 @@ if (endGameBtn) {
     </div>
   `;
 
-    const abandonBtn = document.getElementById("btn-abandon-ship");
-    if (abandonBtn) {
-      abandonBtn.addEventListener("click", () => {
-        if (!ws || !confirm(`Evacuate and abandon ${ship.name}? This cannot be undone.`)) return;
-          ws.send(JSON.stringify({
-            type: "ABANDON_SHIP",
-            unit_id: ship.unit_id,
-        }));
-      });
-    }
+
 
     // ... existing btnChangeSpeed.disabled = ... and ensureBoardingControls() block ...
 
@@ -1349,6 +1340,25 @@ if (endGameBtn) {
     </div>
   `;
 
+  let extraBox = document.getElementById("tactical-extra-controls");
+    if (!extraBox) {
+      extraBox = document.createElement("div");
+      extraBox.id = "tactical-extra-controls";
+      tacticalCard.appendChild(extraBox);
+    }
+    extraBox.innerHTML = probeHtml + abandonHtml;
+
+    const abandonBtn = document.getElementById("btn-abandon-ship");
+    if (abandonBtn) {
+      abandonBtn.addEventListener("click", () => {
+        if (!ws || !confirm(`Evacuate and abandon ${ship.name}? This cannot be undone.`)) return;
+          ws.send(JSON.stringify({
+            type: "ABANDON_SHIP",
+            unit_id: ship.unit_id,
+        }));
+      });
+    }
+
     // Tractor Section (G7.0)
     const tractorTargets = [
       ...(latestState.units || []).filter((u) => !u.destroyed && !u.disengaged && u.unit_id !== ship.unit_id),
@@ -1369,7 +1379,6 @@ if (endGameBtn) {
         }));
       });
     }
-  }
 
     tractorTargetSelect.innerHTML = tractorTargets.length
       ? tractorTargets.map((t) => `<option value="${escapeHtml(t.unit_id)}">${escapeHtml(t.name)} (R${hexDistance(ship.col, ship.row, t.col, t.row)})</option>`).join("")
@@ -2127,28 +2136,8 @@ document.getElementById("btn-launch-shuttle").addEventListener("click", () => {
   ensureInviteControls();
   connectWebSocket();
 
-  function updateEndGameButton() {
-  const btn = document.getElementById("btn-end-game");
-  if (!btn || !latestState) return;
-
-  if (latestState.phase === "GAME_OVER") {
-    btn.style.display = "none";
-    return;
-  }
-
-  btn.style.display = "";
-  const proposals = latestState.end_game_proposals || [];
-  const iProposed = proposals.includes(currentRole);
-  const othersProposed = proposals.some((r) => r !== currentRole);
-
-  if (iProposed) {
-    btn.textContent = "Cancel End-Game Offer";
-    btn.style.backgroundColor = "#b45309";
-  } else if (othersProposed) {
-    btn.textContent = "Accept End Game";
-    btn.style.backgroundColor = "#dc2626";
-  } else {
-    btn.textContent = "Propose End Game";
-    btn.style.backgroundColor = "";
-  }
-};
+// Boot
+  ensureTerrainHud();
+  ensureInviteControls();
+  connectWebSocket();
+})();
