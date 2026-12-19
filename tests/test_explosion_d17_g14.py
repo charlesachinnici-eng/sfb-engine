@@ -70,3 +70,22 @@ def test_g14_0_self_destruct_arm_cancel_and_detonate():
     eng._process_self_destructs()
     assert fed.destroyed is True
     assert fed.exploded is True
+    
+def test_self_destruct_last_ship_triggers_game_over() -> None:
+    eng = GameEngine()
+
+    units = list(eng.units.values())
+    doomed = units[0]
+    for u in units[1:]:
+        if u.owner == doomed.owner:
+            u.destroyed = True
+
+    eng.turn = 1
+    eng.impulse = 1
+    doomed.self_destruct_tick = 1
+
+    eng._process_self_destructs()
+
+    assert doomed.destroyed is True
+    assert eng.phase == "GAME_OVER"
+    assert eng.project_for(doomed.owner)["phase"] == "GAME_OVER"
