@@ -1,4 +1,4 @@
-(() => {
+() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const HEX_R = 20;
   const SQRT3 = Math.sqrt(3);
@@ -1282,6 +1282,25 @@ if (endGameBtn) {
       statusSpan.textContent = `Marines: ${ship.boarding_parties ?? 0}` + (hostile ? ` · Boarders: ${hostile}` : "");
     }
 
+    const abandonHtml = `
+    <div class="tactical-block" style="margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
+      <button id="btn-abandon-ship" type="button" style="background:#991b1b; color:#fff;">
+        Abandon Ship (G16.0)
+      </button>
+    </div>
+  `;
+
+    const abandonBtn = document.getElementById("btn-abandon-ship");
+    if (abandonBtn) {
+      abandonBtn.addEventListener("click", () => {
+        if (!ws || !confirm(`Evacuate and abandon ${ship.name}? This cannot be undone.`)) return;
+          ws.send(JSON.stringify({
+            type: "ABANDON_SHIP",
+            unit_id: ship.unit_id,
+        }));
+      });
+    }
+
     // ... existing btnChangeSpeed.disabled = ... and ensureBoardingControls() block ...
 
     ensureSelfDestructControls();
@@ -1298,12 +1317,59 @@ if (endGameBtn) {
     if (sdStatus) {
       sdStatus.textContent = armed ? `ARMED (Detonates tick ${ship.self_destruct_tick})` : "";
     }
+    const probeTargets = [
+    ...(latestState.units || [])
+      .filter((u) => !u.destroyed && !u.disengaged && u.unit_id !== ship.unit_id)
+      .map((u) => ({ id: u.unit_id, label: `${u.name} (Ship)` })),
+    ...(latestState.seeking_weapons || [])
+      .filter((d) => !d.destroyed)
+      .map((d) => ({ id: d.weapon_id, label: `${d.weapon_id} (${d.weapon_type})` })),
+  ];
+
+  const probesLeft = ship.private?.probes_remaining ?? 5;
+  const probeFired = Boolean(ship.private?.probe_fired_this_turn);
+
+  const probeHtml = `
+    <div class="tactical-block" style="margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
+      <div style="font-weight:600; margin-bottom:4px;">
+        Probe Launcher (G5.0) — ${probesLeft} left ${probeFired ? "[FIRED]" : ""}
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <select id="probe-mode-select">
+          <option value="INFO">Info (Rng 20, 1 Res)</option>
+          <option value="WEAPON">Weapon (Rng 5, 2 Res)</option>
+        </select>
+        <select id="probe-target-select">
+          ${probeTargets.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("")}
+        </select>
+        <button id="btn-launch-probe" type="button" ${probeFired || probesLeft <= 0 || !probeTargets.length ? "disabled" : ""}>
+          Launch Probe
+        </button>
+      </div>
+    </div>
+  `;
 
     // Tractor Section (G7.0)
     const tractorTargets = [
       ...(latestState.units || []).filter((u) => !u.destroyed && !u.disengaged && u.unit_id !== ship.unit_id),
       ...getActiveSeeking(),
     ].filter((t) => hexDistance(ship.col, ship.row, t.col, t.row) <= 3);
+  
+    const launchProbeBtn = document.getElementById("btn-launch-probe");
+    if (launchProbeBtn) {
+      launchProbeBtn.addEventListener("click", () => {
+        const mode = document.getElementById("probe-mode-select")?.value || "INFO";
+        const targetId = document.getElementById("probe-target-select")?.value || "";
+        if (!targetId || !ws) return;
+        ws.send(JSON.stringify({
+          type: "LAUNCH_PROBE",
+          unit_id: ship.unit_id,
+          mode,
+          target_id: targetId,
+        }));
+      });
+    }
+  }
 
     tractorTargetSelect.innerHTML = tractorTargets.length
       ? tractorTargets.map((t) => `<option value="${escapeHtml(t.unit_id)}">${escapeHtml(t.name)} (R${hexDistance(ship.col, ship.row, t.col, t.row)})</option>`).join("")
@@ -1384,8 +1450,8 @@ if (endGameBtn) {
   // --- Visual SSD Renderer ---
   function renderSSD() {
     if (!latestState) return;
-    const ship = (latestState.units || []).find((u) => u.unit_id === ssdUnitId) || latestState.units?.[0];
-    ssdSvg.innerHTML = "";
+      const ship = (latestState.units || []).find((u) => u.unit_id === ssdUnitId) || latestState.units?.[0];
+      ssdSvg.innerHTML = "";
     if (!ship) return;
 
     const addText = (x, y, text, fill = "#e2e8f0", size = 10, bold = false) => {
@@ -2085,5 +2151,4 @@ document.getElementById("btn-launch-shuttle").addEventListener("click", () => {
     btn.textContent = "Propose End Game";
     btn.style.backgroundColor = "";
   }
-}
-})();
+};

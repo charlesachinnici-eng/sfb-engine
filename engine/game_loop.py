@@ -441,6 +441,10 @@ class ShipRuntime:
     specific_reinforcement: dict[int, int] = field(default_factory=dict)
     destroyed: bool = False
     disengaged: bool = False
+    abandoned: bool = False                                                 # G16.0: crew evacuated (derelict)
+    
+    probes_remaining: int = 5
+    probe_fired_this_turn: bool = False
 
     # Starting box totals & shuttle count
     max_warp_engines: dict[str, int] = field(init=False)
@@ -707,6 +711,7 @@ class ShipRuntime:
             "max_systems": dict(self.max_systems),
             "destroyed": self.destroyed,
             "disengaged": self.disengaged,
+            "abandoned": self.abandoned,
             "weapons": [
                 {
                     "weapon_id": w.weapon_id,
@@ -2855,6 +2860,99 @@ class GameEngine:
         )
         return {"type": "ACK", "broadcast": True}
 
+    def submit_probe(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        """(G5.0) Launch an Information Probe (G5.2) or Weapon Probe (G5.3)."""
+        if self.phase == "GAME_OVER":
+            return {"type": "ERROR", "message": "Game is already over."}
+
+        unit_id = str(payload.get("unit_id", ""))
+        mode = str(payload.get("mode", "INFO")).upper()
+        target_id = str(payload.get("target_id", ""))
+
+        ship = self.units.get(unit_id)
+        if not ship or ship.owner != role or not self._is_ship_on_board(ship):
+            return {"type": "ERROR", "message": "Invalid or inactive launching ship."}
+        if ship.probe_fired_this_turn:
+            return {"type": "ERROR", "message": "(G5.0) Probe launcher already fired this turn."}
+        if ship.probes_remaining <= 0:
+            return {"type": "ERROR", "message": "(G5.0) No probes remaining."}
+        if mode not in {"INFO", "WEAPON"}:
+            return {"type": "ERROR", "message": f"(G5.0) Invalid probe mode {mode!r}."}
+
+        # Resolve target (ship or seeking weapon)
+        target_ship = self.units.get(target_id)
+        target_sw = self.seeking_weapons.get(target_id)
+        if target_ship and self._is_ship_on_board(target_ship):
+            target_pos = target_ship.pos
+            target_name = target_ship.name
+        elif target_sw and not target_sw.destroyed and mode == "INFO":
+            target_pos = target_sw.pos
+            target_name = target_sw.weapon_id
+        else:
+            return {"type": "ERROR", "message": "(G5.0) Invalid probe target."}
+
+        dist = ship.pos.distance_to(target_pos)
+        max_range = 20 if mode == "INFO" else 5
+        if dist > max_range:
+            return {"type": "ERROR", "message": f"(G5.0) Target out of range ({dist} > {max_range})."}
+
+        power_cost = Fraction(1) if mode == "INFO" else Fraction(2)
+        if ship.total_reserve_available < power_cost:
+            return {
+                "type": "ERROR",
+                "message": f"(G5.0) {mode} probe requires {power_cost} Reserve Power (have {ship.total_reserve_available}).",
+            }
+
+        ship.spend_reserve_power(power_cost)
+        ship.probes_remaining -= 1
+        ship.probe_fired_this_turn = True
+
+        if mode == "INFO":
+            if target_sw:
+                target_sw.identified_by.add(role)
+                reveal = "PSEUDO-PLASMA" if getattr(target_sw, "is_pseudo", False) else target_sw.weapon_type
+                self._emit(
+                    category="SYSTEM",
+                    owner=role,
+                    public_text=f"(G5.2) {ship.name} launches an Info Probe at {target_name} (range {dist}).",
+                    private_text=f"(G5.2) Probe scan of {target_name}: {reveal}.",
+                    public_data={"unit_id": ship.unit_id, "target_id": target_id, "mode": "INFO"},
+                )
+            else:
+                self._emit(
+                    category="SYSTEM",
+                    owner=role,
+                    public_text=f"(G5.2) {ship.name} launches an Info Probe at {target_name} (range {dist}).",
+                    private_text=(
+                        f"(G5.2) Probe scan of {target_name}: Speed {target_ship.practical_speed}, "
+                        f"Shields {target_ship.shields}, Cloak={'ON' if getattr(target_ship, 'cloaked', False) else 'OFF'}."
+                    ),
+                    public_data={"unit_id": ship.unit_id, "target_id": target_id, "mode": "INFO"},
+                )
+            return {"type": "ACK", "broadcast": True}
+
+        # Weapon Probe (G5.3)
+        to_hit = 4 if dist <= 1 else (3 if dist <= 3 else 2)
+        roll = self.rng.d6()
+        hit = roll <= to_hit
+        if hit:
+            shield_num = self._resolve_target_shield(ship, target_ship)
+            shield_was_down = target_ship.shields[shield_num] <= 0
+            rep = apply_damage_volley(target_ship, shield_num, 8, self.rng, self.dac_table)
+            self._emit_damage_event(target_ship, rep, shield_was_down)
+            self._check_game_over()
+
+        self._emit(
+            category="FIRE",
+            owner=role,
+            public_text=(
+                f"(G5.3) {ship.name} fires a Weapon Probe at {target_name} (range {dist}, "
+                f"need <= {to_hit}, rolled {roll}): {'HIT for 8 damage!' if hit else 'MISS.'}"
+            ),
+            public_data={"unit_id": ship.unit_id, "target_id": target_id, "mode": "WEAPON", "roll": roll, "hit": hit},
+        )
+        return {"type": "ACK", "broadcast": True}
+
     def hit_and_run(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
         """(G8.0 / D7.8) Beam a boarding party through down shields (Range <= 5) to sabotage a system."""
         if self.phase not in ("6A_MOVEMENT", "6B_IMPULSE_ACTIVITY", "6D_DIRECT_FIRE"):
@@ -3115,6 +3213,28 @@ class GameEngine:
                     )
                     break
     
+    def submit_abandon_ship(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        """(G16.0) Evacuate crew and abandon ship, leaving it an inactive derelict."""
+        if self.phase == "GAME_OVER":
+            return {"type": "ERROR", "message": "Game is already over."}
+
+        unit_id = str(payload.get("unit_id", ""))
+        ship = self.units.get(unit_id)
+        if not ship or ship.owner != role or not self._is_ship_on_board(ship):
+            return {"type": "ERROR", "message": "(G16.0) Invalid or inactive ship."}
+
+        ship.abandoned = True
+        ship.boarding_parties = 0
+        ship.practical_speed = 0
+        self._emit(
+            category="SYSTEM",
+            owner=role,
+            public_text=f"(G16.0) Crew abandons {ship.name}! The ship is now a derelict.",
+            public_data={"unit_id": ship.unit_id, "abandoned": True},
+        )
+        self._check_game_over()
+        return {"type": "ACK", "broadcast": True}
+    
     def _ship_explosion_strength(self, ship: Any) -> int:
         """(D17.1) Base explosion strength equals the ship's warp engine capacity."""
         if hasattr(ship, "explosion_strength"):
@@ -3123,12 +3243,8 @@ class GameEngine:
             return int(ship.max_systems["warp"])
         return max(10, int(ship.systems.get("warp", 30)))
     
-    def _is_ship_on_board(self, u: Any) -> bool:
-        return (
-            not getattr(u, "destroyed", False)
-            and not getattr(u, "disengaged", False)
-            and not getattr(u, "retreated", False)
-        )
+    def _is_ship_on_board(self, ship: ShipRuntime) -> bool:
+        return not ship.destroyed and not ship.disengaged and not ship.abandoned
 
     def _check_game_over(self) -> bool:
         

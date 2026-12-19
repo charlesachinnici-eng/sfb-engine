@@ -152,6 +152,10 @@ class MatchRoom:
             return self.engine.submit_move(owner, payload)
         if command == "TACTICAL_MANEUVER":
             return self.engine.submit_tactical_maneuver(owner, payload)
+        if command == "LAUNCH_PROBE":
+            return self.engine.submit_probe(owner, payload)
+        if command == "ABANDON_SHIP":
+            return self.engine.submit_abandon_ship(owner, payload)
         if command == "COMMIT_IMPULSE_ACTIVITY":
             return self.engine.commit_impulse_activity(owner, payload)
         if command == "COMMIT_DIRECT_FIRE":
