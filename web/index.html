@@ -362,6 +362,7 @@
       <button class="help-tab" data-pane="pane-heavy" type="button">Photon &amp; Disruptor</button>
       <button class="help-tab" data-pane="pane-plasma" type="button">Plasma</button>
       <button class="help-tab" data-pane="pane-sop" type="button">SOP &amp; EW</button>
+      <button class="help-tab" data-pane="pane-dac" type="button">DAC</button>
     </div>
 
     <div class="help-body">
@@ -466,6 +467,13 @@
           </tbody>
         </table>
       </div>
+
+      <!-- TAB 6: DAMAGE ALLOCATION CHART (DYNAMICALLY POPULATED) -->
+      <div id="pane-dac" class="help-pane">
+        <h4>Damage Allocation Chart (D4.0)</h4>
+        <div id="dac-source-note" class="ref-note">Loading live DAC table...</div>
+        <div id="dac-table-mount"></div>
+      </div>
     </div>
   </section>
 
@@ -550,6 +558,54 @@
         mount.innerHTML = html;
       }
 
+      function formatDacSystem(item) {
+        if (typeof item === "string") return item.replace(/_/g, " ").toUpperCase();
+        if (item && typeof item === "object") {
+          return String(item.system || item.type || item.name || JSON.stringify(item))
+            .replace(/_/g, " ")
+            .toUpperCase();
+        }
+        return String(item);
+      }
+
+      function renderDacTable(dacRaw) {
+        const mount = document.getElementById("dac-table-mount");
+        const note = document.getElementById("dac-source-note");
+        if (!dacRaw) {
+          note.textContent = "Could not load data/dac.json from /api/reference.";
+          return;
+        }
+
+        // Normalize common JSON shapes: {"2": [...]}, {"rolls": {"2": [...]}}, or [{"roll": 2, "order": [...]}]
+        const source = dacRaw.rolls || dacRaw.table || dacRaw.dac || dacRaw;
+        let entries = [];
+        if (Array.isArray(source)) {
+          entries = source.map(row => [
+            String(row.roll ?? row.die ?? ""),
+            row.order || row.systems || row.targets || []
+          ]);
+        } else if (source && typeof source === "object") {
+          entries = Object.entries(source)
+            .filter(([k]) => /^\d+$/.test(k))
+            .sort((a, b) => Number(a[0]) - Number(b[0]));
+        }
+
+        if (!entries.length) {
+          note.textContent = "Loaded data/dac.json (unrecognized layout — showing raw data):";
+          mount.innerHTML = `<pre style="font-size:10px;white-space:pre-wrap;color:var(--muted);">${JSON.stringify(dacRaw, null, 2)}</pre>`;
+          return;
+        }
+
+        note.textContent = "Live chart loaded from engine data/dac.json (2d6 roll, left-to-right allocation order).";
+        let html = `<table class="ref-table"><thead><tr><th style="width:52px;">2d6</th><th style="text-align:left;">Allocation Order</th></tr></thead><tbody>`;
+        for (const [roll, list] of entries) {
+          const chain = Array.isArray(list) ? list.map(formatDacSystem).join(" &rarr; ") : String(list);
+          html += `<tr><td>${roll}</td><td style="text-align:left;line-height:1.45;">${chain}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        mount.innerHTML = html;
+      }
+
       let loaded = false;
       async function loadReference() {
         if (loaded) return;
@@ -560,11 +616,15 @@
             const data = await res.json();
             if (data && data.phasers) {
               renderPhaserTables(data.phasers, true);
-              return;
+            } else {
+              renderPhaserTables(FALLBACK_PHASERS, false);
             }
+            renderDacTable(data ? data.dac : null);
+            return;
           }
         } catch (_) {}
         renderPhaserTables(FALLBACK_PHASERS, false);
+        renderDacTable(null);
       }
 
       function setOpen(show) {

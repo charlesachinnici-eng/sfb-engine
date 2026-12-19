@@ -315,10 +315,14 @@ async def ws_match_path(
     
 @app.get("/api/reference")
 async def get_reference_tables():
-    weapons_dir = Path(__file__).resolve().parent.parent / "data" / "weapons"
+    data_dir = Path(__file__).resolve().parent.parent / "data"
+    weapons_dir = data_dir / "weapons"
     out = {}
     for name in ("phasers", "heavy_weapons", "seeking_weapons"):
         p = weapons_dir / f"{name}.json"
         if p.exists():
             out[name] = json.loads(p.read_text(encoding="utf-8"))
+    dac_path = data_dir / "dac.json"
+    if dac_path.exists():
+        out["dac"] = json.loads(dac_path.read_text(encoding="utf-8"))
     return out
