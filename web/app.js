@@ -5,7 +5,7 @@
   const FACING_ANGLES = { A: -90, B: -30, C: 30, D: 90, E: 150, F: -150 };
   const PLASMA_TYPES = new Set(["PLASMA_F", "PLASMA_G", "PLASMA_S", "PLASMA_R"]);
   const HEAVY_TYPES = new Set(["PHOTON", "DISRUPTOR", "PLASMA_F", "PLASMA_G", "PLASMA_S", "PLASMA_R"]);
-  const ADD_TARGETS = new Set(["DRONE", "SHUTTLE_SUICIDE", "SHUTTLE_ADMIN"]);
+  const ADD_TARGETS = new Set(["DRONE", "SHUTTLE_SUICIDE", "SHUTTLE_ADMIN", "SCATTER_PACK"]);
 
   // --- DOM Elements ---
   const hexMap = document.getElementById("hex-map");
@@ -155,7 +155,7 @@
 
   function getMyUnits() {
     if (!latestState) return [];
-    return (latestState.units || []).filter((u) => u.owner === currentRole && !u.destroyed);
+    return (latestState.units || []).filter((u) => u.owner === currentRole && !u.destroyed && !u.disengaged);
   }
 
   function getActiveUnit() {
@@ -169,7 +169,7 @@
 
   function getEnemyUnits() {
     if (!latestState) return [];
-    return (latestState.units || []).filter((u) => u.owner !== currentRole && !u.destroyed);
+    return (latestState.units || []).filter((u) => u.owner !== currentRole && !u.destroyed && !u.disengaged);
   }
 
   function getActiveSeeking() {
@@ -206,6 +206,21 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  // --- Offer Draw / End Game button ---
+
+  const endGameBtn = document.getElementById("btn-end-game");
+if (endGameBtn) {
+  endGameBtn.addEventListener("click", () => {
+    if (!latestState || latestState.phase === "GAME_OVER") return;
+    const proposals = latestState.end_game_proposals || [];
+    const iProposed = proposals.includes(currentRole);
+    sendMessage({
+      type: "END_GAME_PROPOSAL",
+      action: iProposed ? "CANCEL" : "PROPOSE",
+    });
+  });
+}
 
   // --- P2.0 Terrain Tooltips, Legend & Shot Preview Helpers ---
   const TERRAIN_INFO = {
@@ -527,7 +542,7 @@
     // Lookup map for tractor beam lines
     const allPosById = {};
     (latestState.units || []).forEach((u) => {
-      if (!u.destroyed) allPosById[u.unit_id] = hexCenter(u.col, u.row);
+      if (!u.destroyed && !u.disengaged) allPosById[u.unit_id] = hexCenter(u.col, u.row);
     });
     getActiveSeeking().forEach((d) => {
       allPosById[d.unit_id] = hexCenter(d.col, d.row);
@@ -535,7 +550,7 @@
 
     // Draw Tractor Beams (G7.0)
     (latestState.units || []).forEach((u) => {
-      if (u.destroyed || !u.tractor_target_id) return;
+      if (u.destroyed || u.disengaged || !u.tractor_target_id) return;
       const from = allPosById[u.unit_id];
       const to = allPosById[u.tractor_target_id];
       if (!from || !to) return;
@@ -606,6 +621,7 @@
       const shortLbl =
         d.weapon_type === "TBOMB" ? "TB"
         : d.weapon_type === "WILD_WEASEL" ? "WW"
+        : d.weapon_type === "SCATTER_PACK" ? "SP"
         : PLASMA_TYPES.has(d.weapon_type) ? `${d.weapon_type.replace("PLASMA_", "P-")}${d.is_pseudo ? "?" : ""}`
         : d.name.split(" ").pop();
       tag.textContent = shortLbl;
@@ -623,7 +639,7 @@
 
     // Draw Ships
     (latestState.units || []).forEach((u) => {
-      if (u.destroyed) return;
+      if (u.destroyed || u.disengaged) return;
       const base = hexCenter(u.col, u.row);
       const { dx, dy } = nextOffset(u.hex);
       const x = base.x + dx;
@@ -771,7 +787,7 @@
 
     const allUnits = latestState.units || [];
     ssdUnitSelect.innerHTML = allUnits
-      .map((u) => `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.name)}${u.destroyed ? " [X]" : ""}</option>`)
+      .map((u) => `<option value="${escapeHtml(u.unit_id)}">${escapeHtml(u.name)}${u.destroyed ? " [X]" : u.disengaged ? " [RET]" : ""}</option>`)
       .join("");
     if (!ssdUnitId || !allUnits.some((u) => u.unit_id === ssdUnitId)) {
       ssdUnitId = activeUnitId || allUnits[0]?.unit_id || null;
@@ -848,6 +864,40 @@
   }
 
   // --- Phase 6A: Movement Panel ---
+  function ensureTacControls() {
+    if (document.getElementById("tac-controls-row")) return;
+    const hetBtn = document.getElementById("btn-het");
+    if (!hetBtn || !hetBtn.parentNode) return;
+
+    const row = document.createElement("div");
+    row.id = "tac-controls-row";
+    row.className = "row";
+    row.style.marginTop = "6px";
+
+    const mkBtn = (id, label, direction) => {
+      const btn = document.createElement("button");
+      btn.id = id;
+      btn.type = "button";
+      btn.className = "small";
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        const units = latestState?.units || [];
+        const ship =
+          units.find((u) => u.unit_id === selectedUnitId && u.owner === currentRole && !u.destroyed && !u.disengaged) ||
+          units.find((u) => u.owner === currentRole && !u.destroyed && !u.disengaged);
+        if (!ship) return;
+        sendWs({ type: "TACTICAL_MANEUVER", unit_id: ship.unit_id, direction });
+      });
+      return btn;
+    };
+
+    row.append(
+      mkBtn("btn-tac-left", "TAC Left (60°)", "LEFT"),
+      mkBtn("btn-tac-right", "TAC Right (60°)", "RIGHT")
+    );
+    hetBtn.parentNode.insertAdjacentElement("afterend", row);
+  }
+  
   function renderMovePanel() {
     const ship = getActiveUnit();
     if (!latestState || latestState.phase !== "6A_MOVEMENT" || !ship || currentRole === "TABLE") {
@@ -866,6 +916,27 @@
       btn.disabled = !isMyTurn || !legal.includes(btn.dataset.move);
     });
     document.getElementById("btn-het").disabled = !isMyTurn;
+    ensureTacControls();
+
+    if (ship.het_broken_down) {
+      moveMeta.textContent += " · HET BREAKDOWN (Spd 0)";
+      document.getElementById("btn-het").disabled = true;
+    }
+
+    const inImpulse =
+      latestState.phase !== "1_ENERGY_ALLOCATION" && latestState.phase !== "GAME_OVER";
+    const tacDisabled =
+      !inImpulse ||
+      (ship.speed ?? 0) > 1 ||
+      Boolean(ship.het_broken_down) ||
+      Boolean(ship.tac_used_this_impulse) ||
+      Boolean(ship.em_decel_active) ||
+      Boolean(ship.erratic_maneuvers);
+
+    const btnTacLeft = document.getElementById("btn-tac-left");
+    const btnTacRight = document.getElementById("btn-tac-right");
+    if (btnTacLeft) btnTacLeft.disabled = tacDisabled;
+    if (btnTacRight) btnTacRight.disabled = tacDisabled;
   }
 
   // --- Phase 6B: Impulse Activity (Seeking Launch) Panel ---
@@ -1090,6 +1161,90 @@
     });
   }
 
+  function ensureBoardingControls() {
+    if (document.getElementById("boarding-controls-row")) return;
+    const anchor =
+      document.getElementById("btn-hnr-raid")?.parentNode ||
+      document.getElementById("btn-erratic")?.parentNode;
+    if (!anchor) return;
+
+    const row = document.createElement("div");
+    row.id = "boarding-controls-row";
+    row.className = "row";
+    row.style.marginTop = "6px";
+
+    const countInput = document.createElement("input");
+    countInput.id = "boarding-count-input";
+    countInput.type = "number";
+    countInput.min = "1";
+    countInput.max = "10";
+    countInput.value = "1";
+    countInput.style.width = "54px";
+
+    const btnBoard = document.createElement("button");
+    btnBoard.id = "btn-boarding-party";
+    btnBoard.type = "button";
+    btnBoard.className = "small";
+    btnBoard.textContent = "Beam Boarding Party (D7.0)";
+    btnBoard.addEventListener("click", () => {
+      const units = latestState?.units || [];
+      const ship =
+        units.find((u) => u.unit_id === selectedUnitId && u.owner === currentRole && !u.destroyed && !u.disengaged) ||
+        units.find((u) => u.owner === currentRole && !u.destroyed && !u.disengaged);
+      const targetId = hnrTargetSelect?.value;
+      const count = Math.max(1, Number(countInput.value || 1));
+      if (!ship || !targetId) return;
+      sendWs({ type: "BOARDING_PARTY", unit_id: ship.unit_id, target_id: targetId, count });
+    });
+
+    const statusSpan = document.createElement("span");
+    statusSpan.id = "boarding-status-text";
+    statusSpan.style.fontSize = "0.85em";
+    statusSpan.style.marginLeft = "6px";
+
+    row.append(countInput, btnBoard, statusSpan);
+    anchor.insertAdjacentElement("afterend", row);
+  }
+
+  function ensureSelfDestructControls() {
+    if (document.getElementById("self-destruct-row")) return;
+      const anchor =
+        document.getElementById("boarding-controls-row") ||
+        document.getElementById("btn-hnr-raid")?.parentNode ||
+        document.getElementById("btn-erratic")?.parentNode;
+    if (!anchor) return;
+
+    const row = document.createElement("div");
+    row.id = "self-destruct-row";
+    row.className = "row";
+    row.style.marginTop = "6px";
+
+    const btnSD = document.createElement("button");
+    btnSD.id = "btn-self-destruct";
+    btnSD.type = "button";
+    btnSD.className = "small";
+    btnSD.style.background = "#991b1b";
+    btnSD.style.color = "#fff";
+    btnSD.textContent = "Arm Self-Destruct (G14.0)";
+    btnSD.addEventListener("click", () => {
+      const units = latestState?.units || [];
+      const ship =
+        units.find((u) => u.unit_id === selectedUnitId && u.owner === currentRole && !u.destroyed && !u.disengaged) ||
+        units.find((u) => u.owner === currentRole && !u.destroyed && !u.disengaged);
+      if (!ship) return;
+      const cancel = ship.self_destruct_tick != null;
+      sendWs({ type: "SELF_DESTRUCT", unit_id: ship.unit_id, cancel });
+    });
+
+    const sdStatus = document.createElement("span");
+    sdStatus.id = "self-destruct-status";
+    sdStatus.style.fontSize = "0.85em";
+    sdStatus.style.marginLeft = "6px";
+
+    row.append(btnSD, sdStatus);
+    anchor.insertAdjacentElement("afterend", row);
+  }
+
   function renderTacticalPanel() {
     const ship = getActiveUnit();
     if (!latestState || !ship || currentRole === "TABLE" || latestState.phase === "GAME_OVER") {
@@ -1110,10 +1265,43 @@
     btnDecloak.classList.toggle("hidden", !ship.cloaked);
     btnDecloak.disabled = !inImpulse;
     btnChangeSpeed.disabled = !inImpulse || ship.mid_turn_speed_changed;
+    
+    ensureBoardingControls();
+    const btnBoard = document.getElementById("btn-boarding-party");
+    const statusSpan = document.getElementById("boarding-status-text");
+    const canBoard =
+      (latestState.phase === "6B_IMPULSE_ACTIVITY" || latestState.phase === "6D_DIRECT_FIRE") &&
+      !ship.cloaked &&
+      (ship.boarding_parties ?? 0) > 0;
+    if (btnBoard) btnBoard.disabled = !canBoard;
+    if (statusSpan) {
+      const hostile = Object.entries(ship.enemy_boarding_parties || {})
+        .filter(([, n]) => n > 0)
+        .map(([f, n]) => `${f}:${n}`)
+        .join(", ");
+      statusSpan.textContent = `Marines: ${ship.boarding_parties ?? 0}` + (hostile ? ` · Boarders: ${hostile}` : "");
+    }
+
+    // ... existing btnChangeSpeed.disabled = ... and ensureBoardingControls() block ...
+
+    ensureSelfDestructControls();
+    const btnSD = document.getElementById("btn-self-destruct");
+    const sdStatus = document.getElementById("self-destruct-status");
+    const canToggleSD =
+      latestState.phase === "6B_IMPULSE_ACTIVITY" || latestState.phase === "6D_DIRECT_FIRE";
+    const armed = ship.self_destruct_tick != null;
+
+    if (btnSD) {
+      btnSD.disabled = !canToggleSD;
+      btnSD.textContent = armed ? "Cancel Self-Destruct (G14.0)" : "Arm Self-Destruct (G14.0)";
+    }
+    if (sdStatus) {
+      sdStatus.textContent = armed ? `ARMED (Detonates tick ${ship.self_destruct_tick})` : "";
+    }
 
     // Tractor Section (G7.0)
     const tractorTargets = [
-      ...(latestState.units || []).filter((u) => !u.destroyed && u.unit_id !== ship.unit_id),
+      ...(latestState.units || []).filter((u) => !u.destroyed && !u.disengaged && u.unit_id !== ship.unit_id),
       ...getActiveSeeking(),
     ].filter((t) => hexDistance(ship.col, ship.row, t.col, t.row) <= 3);
 
@@ -1142,6 +1330,9 @@
     shuttleTargetSelect.innerHTML = enemies.map((e) => `<option value="${escapeHtml(e.unit_id)}">${escapeHtml(e.name)}</option>`).join("");
     shuttleTargetSelect.classList.toggle("hidden", shuttleTypeSelect.value !== "SUICIDE");
     document.getElementById("btn-launch-shuttle").disabled = !inImpulse || (ship.shuttles_available ?? 0) <= 0;
+
+    const needsTarget = shuttleTypeSelect.value === "SUICIDE" || shuttleTypeSelect.value === "SCATTER_PACK";
+    shuttleTargetSelect.classList.toggle("hidden", !needsTarget);
 
     // Transporters: Hit-and-Run & T-Bombs (G8.0 / D7.8 / M2.0)
     transporterStatus.textContent =
@@ -1289,6 +1480,32 @@
       .join("");
   }
 
+  function updateEndGameButton() {
+  const btn = document.getElementById("btn-end-game");
+  if (!btn || !latestState) return;
+
+  if (latestState.phase === "GAME_OVER") {
+    btn.style.display = "none";
+    return;
+  }
+
+  btn.style.display = "";
+  const proposals = latestState.end_game_proposals || [];
+  const iProposed = proposals.includes(currentRole);
+  const othersProposed = proposals.some((r) => r !== currentRole);
+
+  if (iProposed) {
+    btn.textContent = "Cancel End-Game Offer";
+    btn.style.backgroundColor = "#b45309";
+  } else if (othersProposed) {
+    btn.textContent = "Accept End Game";
+    btn.style.backgroundColor = "#dc2626";
+  } else {
+    btn.textContent = "Propose End Game";
+    btn.style.backgroundColor = "";
+  }
+}
+
   function renderAllPanels() {
     renderSessionHeader();
     renderEafPanel();
@@ -1299,6 +1516,7 @@
     renderSSD();
     renderLog();
     renderMap();
+    updateEndGameButton();
   }
 
   // --- Shareable Invite Link (Lobby) ---
@@ -1771,19 +1989,21 @@
   });
 
   shuttleTypeSelect.addEventListener("change", () => {
-    shuttleTargetSelect.classList.toggle("hidden", shuttleTypeSelect.value !== "SUICIDE");
-  });
+  const needsTarget = shuttleTypeSelect.value === "SUICIDE" || shuttleTypeSelect.value === "SCATTER_PACK";
+  shuttleTargetSelect.classList.toggle("hidden", !needsTarget);
+});
 
-  document.getElementById("btn-launch-shuttle").addEventListener("click", () => {
-    const ship = getActiveUnit();
-    if (!ship) return;
-    sendWs({
-      type: "LAUNCH_SHUTTLE",
-      unit_id: ship.unit_id,
-      shuttle_type: shuttleTypeSelect.value,
-      target_id: shuttleTypeSelect.value === "SUICIDE" ? shuttleTargetSelect.value : undefined,
-    });
+document.getElementById("btn-launch-shuttle").addEventListener("click", () => {
+  const ship = getActiveUnit();
+  if (!ship) return;
+  const needsTarget = shuttleTypeSelect.value === "SUICIDE" || shuttleTypeSelect.value === "SCATTER_PACK";
+  sendWs({
+    type: "LAUNCH_SHUTTLE",
+    unit_id: ship.unit_id,
+    shuttle_type: shuttleTypeSelect.value,
+    target_id: needsTarget ? shuttleTargetSelect.value : undefined,
   });
+});
 
   document.getElementById("btn-cancel-weasel").addEventListener("click", () => {
     const ship = getActiveUnit();
@@ -1840,4 +2060,30 @@
   ensureTerrainHud();
   ensureInviteControls();
   connectWebSocket();
+
+  function updateEndGameButton() {
+  const btn = document.getElementById("btn-end-game");
+  if (!btn || !latestState) return;
+
+  if (latestState.phase === "GAME_OVER") {
+    btn.style.display = "none";
+    return;
+  }
+
+  btn.style.display = "";
+  const proposals = latestState.end_game_proposals || [];
+  const iProposed = proposals.includes(currentRole);
+  const othersProposed = proposals.some((r) => r !== currentRole);
+
+  if (iProposed) {
+    btn.textContent = "Cancel End-Game Offer";
+    btn.style.backgroundColor = "#b45309";
+  } else if (othersProposed) {
+    btn.textContent = "Accept End Game";
+    btn.style.backgroundColor = "#dc2626";
+  } else {
+    btn.textContent = "Propose End Game";
+    btn.style.backgroundColor = "";
+  }
+}
 })();

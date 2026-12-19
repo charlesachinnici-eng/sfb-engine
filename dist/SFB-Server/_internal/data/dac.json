@@ -1,0 +1,14 @@
+{
+  "_note": "Starter DAC priority rows keyed by 2d6 roll (D4.21). Replace rows with your printed SFB DAC.",
+  "2":  ["bridge", "aux_con", "emer_bridge", "fwd_hull", "excess_damage"],
+  "3":  ["phasers", "fwd_hull", "aft_hull", "excess_damage"],
+  "4":  ["phasers", "left_warp", "right_warp", "fwd_hull", "excess_damage"],
+  "5":  ["right_warp", "left_warp", "aft_hull", "excess_damage"],
+  "6":  ["fwd_hull", "aft_hull", "impulse", "excess_damage"],
+  "7":  ["fwd_hull", "batteries", "impulse", "aft_hull", "excess_damage"],
+  "8":  ["aft_hull", "fwd_hull", "reactors", "excess_damage"],
+  "9":  ["left_warp", "right_warp", "aft_hull", "excess_damage"],
+  "10": ["torpedoes", "phasers", "fwd_hull", "excess_damage"],
+  "11": ["impulse", "reactors", "batteries", "aft_hull", "excess_damage"],
+  "12": ["sensor", "scanner", "damage_control", "bridge", "excess_damage"]
+}

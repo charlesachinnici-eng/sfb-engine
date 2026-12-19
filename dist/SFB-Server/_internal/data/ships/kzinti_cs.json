@@ -1,0 +1,86 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 33 — R5.2 Kzinti Strike Cruiser (CS).",
+  "schema_version": "1.0",
+  "ship_id": "kzinti_cs",
+  "empire": "Kzinti",
+  "class_abbr": "CS",
+  "name": "Kzinti CS",
+  "size_class": 3,
+  "move_cost": "1",
+  "turn_mode_category": "C",
+  "breakdown_rating": 5,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 30,
+    "2": 24,
+    "3": 22,
+    "4": 18,
+    "5": 22,
+    "6": 24
+  },
+  "power": {
+    "warp_engines": { "left_warp": 10, "center_warp": 10, "right_warp": 10 },
+    "impulse": 4,
+    "reactors": 4,
+    "batteries": 4,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_3", "type": "PH3", "arcs": ["LS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_4", "type": "PH3", "arcs": ["LS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_5", "type": "PH3", "arcs": ["RS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_6", "type": "PH3", "arcs": ["RS"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_7", "type": "PH3", "arcs": ["360"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_8", "type": "PH3", "arcs": ["360"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_9", "type": "PH3", "arcs": ["L", "LR"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_10", "type": "PH3", "arcs": ["L", "LR"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_11", "type": "PH3", "arcs": ["R", "RR"], "standard_cost_per_turn": "1/2" },
+    { "id": "ph3_12", "type": "PH3", "arcs": ["R", "RR"], "standard_cost_per_turn": "1/2" },
+    {
+      "id": "disr_a", "type": "DISRUPTOR", "arcs": ["LF", "L"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_b", "type": "DISRUPTOR", "arcs": ["RF", "R"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    { "id": "drone_1", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_2", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_3", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_4", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    {
+  "id": "add_1",
+  "type": "ADD",
+  "arcs": ["360"],
+  "ammo_capacity": 6
+},
+    {
+  "id": "add_2",
+  "type": "ADD",
+  "arcs": ["360"],
+  "ammo_capacity": 6
+}
+  ],
+  "systems": {
+    "fwd_hull": 6,
+    "aft_hull": 8,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "sensor_track": [6, 6, 6, 4, 1, 0],
+    "scanner_track": [0, 1, 2, 3, 5, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 3,
+    "tractors": 2,
+    "labs": 4,
+    "shuttles": 4,
+    "probes": 1,
+    "excess_damage": 8
+  },
+  "secret_tracks": { "crew_units": 40, "boarding_parties": 10, "probes_ammo": 5, "t_bombs": 4 }
+}

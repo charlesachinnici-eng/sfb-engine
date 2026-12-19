@@ -1,0 +1,64 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 41 — R6.2 Gorn Heavy Cruiser (unshaded CA+ hull). Pre-refit CA downgrades PL-S-LP/RP to PL-G (L+LF / RF+R); R6.19 Battlecruiser (BC) adds 2x PL-F (LS/RS) and 2x PH-3 (LS/RS). Center Hull (8) split 4/4 between fwd_hull and aft_hull for DAC.",
+  "schema_version": "1.0",
+  "ship_id": "gorn_ca",
+  "empire": "Gorn",
+  "class_abbr": "CA",
+  "name": "Gorn CA",
+  "size_class": 3,
+  "move_cost": "1",
+  "turn_mode_category": "D",
+  "breakdown_rating": 5,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 30,
+    "2": 24,
+    "3": 22,
+    "4": 20,
+    "5": 22,
+    "6": 24
+  },
+  "power": {
+    "warp_engines": { "left_warp": 15, "right_warp": 15 },
+    "impulse": 4,
+    "reactors": 4,
+    "batteries": 4,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["LF", "RF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["LF", "RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_5", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_6", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_9", "type": "PH1", "arcs": ["L", "LR", "RR"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_10", "type": "PH1", "arcs": ["R", "LR", "RR"], "standard_cost_per_turn": "1" },
+    {
+      "id": "pl_s_a", "type": "PLASMA_S", "arcs": ["LF", "RF", "L"],
+      "arc_profile": "LP", "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    },
+    {
+      "id": "pl_s_b", "type": "PLASMA_S", "arcs": ["LF", "RF", "R"],
+      "arc_profile": "RP", "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    }
+  ],
+  "systems": {
+    "fwd_hull": 14,
+    "aft_hull": 14,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "sensor_track": [6, 6, 5, 3, 2, 0],
+    "scanner_track": [0, 0, 1, 2, 4, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 3,
+    "tractors": 2,
+    "labs": 4,
+    "shuttles": 4,
+    "probes": 1,
+    "excess_damage": 6
+  },
+  "secret_tracks": { "crew_units": 40, "boarding_parties": 10, "probes_ammo": 5, "t_bombs": 4 }
+}

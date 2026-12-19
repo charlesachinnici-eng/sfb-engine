@@ -142,11 +142,16 @@ class MatchRoom:
         if role == "TABLE":
             return {"type": "ERROR", "message": "TABLE view is read-only."}
 
+        if command == "END_GAME_PROPOSAL":
+            return self.engine.submit_end_game_proposal(owner, payload)
+
         owner: Owner = role
         if command == "SUBMIT_EAF":
             return self.engine.submit_eaf(owner, payload)
         if command == "MOVE_UNIT":
             return self.engine.submit_move(owner, payload)
+        if command == "TACTICAL_MANEUVER":
+            return self.engine.submit_tactical_maneuver(owner, payload)
         if command == "COMMIT_IMPULSE_ACTIVITY":
             return self.engine.commit_impulse_activity(owner, payload)
         if command == "COMMIT_DIRECT_FIRE":
@@ -171,6 +176,10 @@ class MatchRoom:
             return self.engine.cancel_weasel(owner, payload)
         if command == "HIT_AND_RUN":
             return self.engine.hit_and_run(owner, payload)
+        if command == "BOARDING_PARTY":
+            return self.engine.send_boarding_party(owner, payload)
+        if command == "SELF_DESTRUCT":
+            return self.engine.initiate_self_destruct(owner, payload)
         if command == "LAY_TBOMB":
             return self.engine.lay_tbomb(owner, payload)
         if command == "ERRATIC_MANEUVER":

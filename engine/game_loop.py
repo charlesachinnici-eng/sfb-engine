@@ -331,6 +331,9 @@ class SeekingWeaponRuntime:
     tractored_by_id: str | None = None
     is_pseudo: bool = False
     identified_by: set[Owner] = field(default_factory=set)
+    inert: bool = False
+    scatter_pack_deploy_tick: int | None = None
+    scatter_pack_target_id: str | None = None    
     destroyed: bool = False
     impacted: bool = False
 
@@ -410,6 +413,13 @@ class ShipRuntime:
     has_uim: bool = False
     uim_burned_out: bool = False
     has_derfacs: bool = False
+    het_count_this_turn: int = 0        # C6.5: +1 per extra HET in the same turn
+    het_broken_down: bool = False       # C6.5: True until next Energy Allocation Phase
+    tac_used_this_impulse: bool = False # C5.12: max 1 TAC per impulse
+    boarding_parties: int = 10                                              # D7.0: friendly Marine squads aboard
+    enemy_boarding_parties: dict[Owner, int] = field(default_factory=dict)  # D7.0: hostile squads aboard by faction
+    self_destruct_tick: int | None = None   # G14.0: tick when self-destruct detonates
+    exploded: bool = False                  # D17.0: prevents double-detonation
 
     charged_batteries: Fraction = Fraction(0)
     capacitor_energy: Fraction = Fraction(0)
@@ -430,6 +440,7 @@ class ShipRuntime:
     general_reinforcement_pts: int = 0
     specific_reinforcement: dict[int, int] = field(default_factory=dict)
     destroyed: bool = False
+    disengaged: bool = False
 
     # Starting box totals & shuttle count
     max_warp_engines: dict[str, int] = field(init=False)
@@ -660,6 +671,8 @@ class ShipRuntime:
             "hexes_since_slip": self.hexes_since_slip,
             "shield_level": self.shield_level,
             "dropped_shields": sorted(self.dropped_shields),
+            "boarding_parties": self.boarding_parties,
+            "enemy_boarding_parties": dict(self.enemy_boarding_parties),
             "breakdown_rating": self.breakdown_rating,
             "damage_control_rating": self.damage_control_rating,
             "tractor_target_id": self.tractor_target_id,
@@ -668,6 +681,8 @@ class ShipRuntime:
             "shuttles_available": self.shuttles_available,
             "active_weasel_id": self.active_weasel_id,
             "erratic_maneuvers": self.erratic_maneuvers,
+            "het_broken_down": self.het_broken_down,
+            "tac_used_this_impulse": self.tac_used_this_impulse,
             "mid_turn_speed_changed": self.mid_turn_speed_changed,
             "has_uim": self.has_uim,
             "uim_burned_out": self.uim_burned_out,
@@ -683,12 +698,15 @@ class ShipRuntime:
             "reactor_boxes": self.reactor_boxes,
             "battery_boxes": self.battery_boxes,
             "systems": dict(self.systems),
+            "self_destruct_tick": self.self_destruct_tick,
+            "exploded": self.exploded,
             "max_warp_engines": dict(self.max_warp_engines),
             "max_impulse_boxes": self.max_impulse_boxes,
             "max_reactor_boxes": self.max_reactor_boxes,
             "max_battery_boxes": self.max_battery_boxes,
             "max_systems": dict(self.max_systems),
             "destroyed": self.destroyed,
+            "disengaged": self.disengaged,
             "weapons": [
                 {
                     "weapon_id": w.weapon_id,
@@ -1028,6 +1046,7 @@ class GameEngine:
         self._ship_moved_from: dict[str, Hex] = {}
         self.pending_activity: dict[Owner, list[dict[str, str]]] = {}
         self.pending_fire: dict[Owner, list[dict[str, str]]] = {}
+        self.end_game_proposals: set[Owner] = set()
 
         self.auto_pass_above_range: dict[Owner, int | None] = {}
         self.same_hex_bearings: dict[tuple[str, str], Facing] = {}
@@ -1053,7 +1072,7 @@ class GameEngine:
     @property
     def current_tick(self) -> int:
         return (self.turn - 1) * 32 + self.impulse
-
+   
     def _emit(
         self,
         *,
@@ -1077,17 +1096,17 @@ class GameEngine:
         )
 
     def _active_owners(self) -> set[Owner]:
-        return {u.owner for u in self.units.values() if not u.destroyed}
+        return {u.owner for u in self.units.values() if self._is_ship_on_board(u)}
 
     def _units_for_owner(self, owner: Owner) -> list[ShipRuntime]:
-        return [u for u in self.units.values() if u.owner == owner and not u.destroyed]
+        return [u for u in self.units.values() if u.owner == owner and self._is_ship_on_board(u)]
 
     def _unit_for_owner(self, owner: Owner) -> ShipRuntime | None:
         owned = self._units_for_owner(owner)
         return owned[0] if owned else None
 
     def _active_unit_ids(self) -> set[str]:
-        return {u.unit_id for u in self.units.values() if not u.destroyed}
+        return {u.unit_id for u in self.units.values() if self._is_ship_on_board(u)}
 
     def _eaf_locked_roles(self) -> list[str]:
         locked: list[str] = []
@@ -1283,6 +1302,113 @@ class GameEngine:
         shift += self._asteroid_fire_shift(shooter.pos, target.pos)
         return shift
 
+    def _drone_control_limit(self, ship: Any) -> int:
+        """G2.0: Max active drones a ship can control equals its current Sensor rating."""
+        if ship.destroyed:
+            return 0
+        if hasattr(ship, "current_sensor_rating"):
+            return int(ship.current_sensor_rating)
+        if hasattr(ship, "sensor_rating"):
+            return int(ship.sensor_rating)
+        # Fallback: count undamaged SENSOR boxes if stored on ship.systems / ship.ssd
+        return int(getattr(ship, "sensors", 6))
+
+    def _active_controlled_drones(self, ship: Any) -> list[SeekingWeaponRuntime]:
+        """Return all live, non-inert drones currently controlled by this ship."""
+        return [
+            sw
+            for sw in self.seeking_weapons.values()
+            if not sw.destroyed
+            and not sw.inert
+            and sw.weapon_type.upper().startswith("DRONE")
+            and sw.launcher_id == ship.unit_id
+        ]
+
+    def _enforce_drone_control_limit(self, ship: Any) -> int:
+        """G2.1: If active drones exceed sensor rating (e.g. after damage), excess become inert."""
+        limit = self._drone_control_limit(ship)
+        controlled = self._active_controlled_drones(ship)
+        overflow = len(controlled) - limit
+        if overflow <= 0:
+            return 0
+
+        for drone in controlled[-overflow:]:
+            drone.inert = True
+            self._emit(
+                category="DRONE_INERT",
+                owner=ship.owner,
+                public_text=(
+                    f"(G2.0) {ship.name} exceeds drone control limit ({limit}); "
+                    f"{drone.unit_id} loses guidance and goes inert."
+                ),
+                public_data={
+                    "unit_id": ship.unit_id,
+                    "drone_id": drone.unit_id,
+                    "limit": limit,
+                },
+            )
+        return overflow
+
+    def _process_scatter_packs(self) -> None:
+        """J5.0: Deploy armed Scatter-Pack shuttles into 6 drones after 2-impulse delay."""
+        tick = self.current_tick
+        for shuttle in list(self.seeking_weapons.values()):
+            if shuttle.destroyed or shuttle.weapon_type != "SCATTER_PACK":
+                continue
+            if shuttle.scatter_pack_deploy_tick is None or tick < shuttle.scatter_pack_deploy_tick:
+                continue
+
+            parent = self.units.get(shuttle.launcher_id)
+            target_id = shuttle.scatter_pack_target_id or ""
+            shuttle.destroyed = True
+
+            limit = self._drone_control_limit(parent) if parent else 0
+            currently_controlled = len(self._active_controlled_drones(parent)) if parent else 0
+            available_slots = max(0, limit - currently_controlled)
+
+            spawned_ids: list[str] = []
+            for i in range(6):
+                drone_id = f"drone_{self._next_drone_num}"
+                self._next_drone_num += 1
+                is_inert = i >= available_slots
+                drone = SeekingWeaponRuntime(
+                    unit_id=drone_id,
+                    name=f"{shuttle.name} D{i + 1}",
+                    owner=shuttle.owner,
+                    color=shuttle.color,
+                    launcher_id=shuttle.launcher_id,
+                    target_id=target_id,
+                    weapon_type="DRONE",
+                    pos=shuttle.pos,
+                    facing=shuttle.facing,
+                    speed=20,
+                    hp=4,
+                    max_hp=4,
+                    warhead=12,
+                    launch_tick=tick,
+                    expires_at_tick=tick + 96,
+                    inert=is_inert,
+                )
+                self.seeking_weapons[drone_id] = drone
+                spawned_ids.append(drone_id)
+
+            controlled_count = min(6, available_slots)
+            inert_count = max(0, 6 - available_slots)
+            self._emit(
+                category="DRONE_LAUNCH",
+                owner=shuttle.owner,
+                public_text=(
+                    f"(J5.0) Scatter-Pack {shuttle.unit_id} deploys 6 drones at {shuttle.pos.to_sfb()} "
+                    f"({controlled_count} controlled, {inert_count} inert)."
+                ),
+                public_data={
+                    "shuttle_id": shuttle.unit_id,
+                    "drone_ids": spawned_ids,
+                    "controlled": controlled_count,
+                    "inert": inert_count,
+                },
+            )
+               
     # ------------------------------------------------------------------
     # Phase 1: Energy Allocation, EW (D6.0), Cloaking (G13.0), DC (G17.0)
     # ------------------------------------------------------------------
@@ -1575,6 +1701,10 @@ class GameEngine:
     # ------------------------------------------------------------------
     def _begin_impulse(self, imp: int) -> None:
         self.impulse = imp
+        self._process_self_destructs()
+        if self.phase == "GAME_OVER":
+            return
+        self._process_scatter_packs()
         self.pending_moves.clear()
         self._ship_moved_from.clear()
         self.pending_activity.clear()
@@ -1586,7 +1716,7 @@ class GameEngine:
 
         movers = [
             u for u in self.units.values()
-            if not u.destroyed
+            if self._is_ship_on_board(u)
             and u.tractored_by_id is None
             and will_move_on_impulse(u.practical_speed, imp)
         ]
@@ -1603,6 +1733,58 @@ class GameEngine:
         self.move_batches = [grouped[k] for k in sorted(grouped.keys())]
         self.phase = "6A_MOVEMENT"
 
+    def submit_tactical_maneuver(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        """C5.0: Turn 60 degrees in place at Speed 0 or 1 using Reserve Power."""
+        unit_id = payload.get("unit_id")
+        direction = str(payload.get("direction", "")).upper()
+
+        if direction not in ("LEFT", "RIGHT"):
+            return {"type": "ERROR", "message": "(C5.0) TAC direction must be LEFT or RIGHT."}
+
+        ship = self.units.get(unit_id)
+        if not ship or ship.owner != role or ship.destroyed:
+            return {"type": "ERROR", "message": f"Invalid unit: {unit_id}"}
+
+        if ship.het_broken_down:
+            return {"type": "ERROR", "message": f"(C6.5) {ship.name} is broken down and cannot perform a TAC."}
+        if ship.em_decel_active or ship.erratic_maneuvers:
+            return {"type": "ERROR", "message": "(C5.0) Cannot perform a TAC under Emergency Decel or Erratic Maneuvers."}
+        if ship.tac_used_this_impulse:
+            return {"type": "ERROR", "message": "(C5.12) Only one Tactical Maneuver is allowed per impulse."}
+        if ship.practical_speed > 1:
+            return {"type": "ERROR", "message": f"(C5.0) TAC requires Speed 0 or 1 (current speed: {ship.practical_speed})."}
+
+        move_cost = Fraction(getattr(ship, "move_cost", Fraction(1)))
+        if ship.total_reserve_available < move_cost:
+            return {
+                "type": "ERROR",
+                "message": f"(C5.0) TAC requires {move_cost} Reserve Power (have {ship.total_reserve_available}).",
+            }
+
+        ship.spend_reserve_power(move_cost)
+        facings = list(Facing)
+        idx = facings.index(ship.facing)
+        delta = -1 if direction == "LEFT" else 1
+        ship.facing = facings[(idx + delta) % len(facings)]
+        ship.tac_used_this_impulse = True
+
+        self._emit(
+            category="MANEUVER",
+            owner=ship.owner,
+            public_text=(
+                f"{ship.name} performs C5.0 TAC {direction} to facing {ship.facing.name} "
+                f"at {ship.pos.to_sfb()} (cost {move_cost} reserve)."
+            ),
+            public_data={
+                "unit_id": ship.unit_id,
+                "maneuver": "TAC",
+                "direction": direction,
+                "facing": ship.facing.name,
+                "cost": str(move_cost),
+            },
+        )
+        return {"type": "ACK", "broadcast": True}
+    
     def submit_move(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
         if self.phase != "6A_MOVEMENT":
             return {"type": "ERROR", "message": f"Cannot move during {self.phase}."}
@@ -1645,9 +1827,7 @@ class GameEngine:
             }
 
         dest, _ = self._compute_move_destination(ship, action)
-        if not self._in_bounds(dest):
-            return {"type": "ERROR", "message": f"Destination hex {dest.to_sfb()} is off the map."}
-        if self._terrain_at(dest) == "PLANET":
+        if self._in_bounds(dest) and self._terrain_at(dest) == "PLANET":
             if self._has_passable_move(ship):
                 return {
                     "type": "ERROR",
@@ -1700,14 +1880,17 @@ class GameEngine:
                 ship.spend_reserve_power(Fraction(5))
                 raw_roll = self.rng.d6()
                 bonus = 2 if not ship.het_bonus_used else 0
+                extra_penalty = ship.het_count_this_turn
                 ship.het_bonus_used = True
-                mod_roll = raw_roll - bonus
+                ship.het_count_this_turn += 1
+                mod_roll = raw_roll - bonus + extra_penalty
                 breakdown = mod_roll >= ship.breakdown_rating
 
                 ship.facing = new_facing
                 ship.hexes_since_turn = 0
                 ship.hexes_since_slip = 0
                 if breakdown:
+                    ship.het_broken_down = True
                     ship.practical_speed = 0
                     ship.erratic_maneuvers = False
 
@@ -1733,6 +1916,20 @@ class GameEngine:
 
             origin_hex = ship.pos.to_sfb()
             dest, new_facing = self._compute_move_destination(ship, action)
+            if not self._in_bounds(dest):
+                ship.disengaged = True
+                ship.speed = 0
+                ship.practical_speed = 0
+                ship.self_destruct_tick = None
+                self._prune_invalid_tractors()
+                self._emit(
+                    category="MOVE",
+                    owner=ship.owner,
+                    public_text=f"{ship.name} disengages by flying off the map edge from {ship.pos.to_sfb()}.",
+                    public_data={"unit_id": ship.unit_id, "disengaged": True},
+                )
+                self._check_game_over()
+                continue
 
             if self._terrain_at(dest) == "PLANET":
                 self._resolve_planet_collision(ship, dest)
@@ -1843,6 +2040,8 @@ class GameEngine:
         self._prune_invalid_tractors()
 
     def _finish_movement_segment(self) -> None:
+        if self.phase == "GAME_OVER":
+            return
         """Execute Step 5 seeking weapon & shuttle movement (C1.313) and resolve impacts."""
         self.phase = "6A_MOVEMENT"
         self._prune_inert_drones()
@@ -2202,6 +2401,7 @@ class GameEngine:
             self._enter_direct_fire()
 
     def commit_impulse_activity(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        
         if self.phase != "6B_IMPULSE_ACTIVITY":
             return {"type": "ERROR", "message": f"Cannot commit 6B activity during {self.phase}."}
         owned = self._units_for_owner(role)
@@ -2265,6 +2465,11 @@ class GameEngine:
             if tick < rack.next_fireable_tick:
                 wait = rack.next_fireable_tick - tick
                 return f"(A4.3) Launcher {rid} is on 8-impulse launch cooldown ({wait} imp left)."
+
+            if rack.weapon_type.upper().startswith("DRONE"):
+                limit = self._drone_control_limit(ship)
+                if len(self._active_controlled_drones(ship)) >= limit:
+                    return f"(G2.0) {ship.name} is at its drone control limit ({limit})."
 
             target = self.units.get(tid)
             if not target or target.destroyed or target.owner == role:
@@ -2758,6 +2963,386 @@ class GameEngine:
         )
         return {"type": "ACK", "broadcast": True}
 
+    def send_boarding_party(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        """(D7.0) Beam boarding parties onto an enemy ship via transporters."""
+        if self.phase not in ("6B_IMPULSE_ACTIVITY", "6D_DIRECT_FIRE"):
+            return {"type": "ERROR", "message": f"(D7.0) Cannot beam boarding parties during {self.phase}."}
+
+        uid = payload.get("unit_id")
+        tid = payload.get("target_id")
+        count = int(payload.get("count", 1))
+
+        if count <= 0:
+            return {"type": "ERROR", "message": "(D7.0) Boarding party count must be at least 1."}
+
+        owned = self._units_for_owner(role)
+        ship = next((u for u in owned if u.unit_id == uid), owned[0] if owned else None)
+        if not ship or ship.destroyed:
+            return {"type": "ERROR", "message": "No active ship for this role."}
+        if ship.cloaked:
+            return {"type": "ERROR", "message": f"(G13.33) {ship.name} cannot use transporters while cloaked."}
+        if not ship.sensor_lock_on:
+            return {"type": "ERROR", "message": "(D7.0) Fire control must be active to beam boarding parties."}
+
+        target = self.units.get(tid)
+        if not target or target.destroyed or target.owner == role:
+            return {"type": "ERROR", "message": f"Invalid boarding target: {tid!r}."}
+        if target.cloaked:
+            return {"type": "ERROR", "message": f"(G13.3) Cannot beam boarding parties onto cloaked target {target.name}."}
+
+        dist = ship.pos.distance_to(target.pos)
+        if dist > 5:
+            return {"type": "ERROR", "message": f"(D7.1) Target {target.name} is out of transporter range ({dist} > 5)."}
+
+        facing_shield = self._resolve_target_shield(ship, target)
+        if not self._shield_is_down(target, facing_shield):
+            return {
+                "type": "ERROR",
+                "message": f"(D7.1) Target {target.name}'s facing shield #{facing_shield} must be down (0) to beam aboard.",
+            }
+
+        total_transporters = int(ship.systems.get("transporters", 0))
+        available_transporters = max(0, total_transporters - ship.transporters_used_this_turn)
+        if count > available_transporters:
+            return {
+                "type": "ERROR",
+                "message": f"(D7.1) Need {count} available transporter(s) (have {available_transporters}).",
+            }
+        if count > ship.boarding_parties:
+            return {
+                "type": "ERROR",
+                "message": f"(D7.1) {ship.name} only has {ship.boarding_parties} boarding party(s) available.",
+            }
+
+        ship.transporters_used_this_turn += count
+        ship.boarding_parties -= count
+        target.enemy_boarding_parties[role] = target.enemy_boarding_parties.get(role, 0) + count
+
+        self._emit(
+            category="TRANSPORTER",
+            owner=role,
+            public_text=(
+                f"(D7.0) {ship.name} beams {count} boarding party(s) aboard {target.name} "
+                f"through down shield #{facing_shield} (Range {dist})."
+            ),
+            public_data={
+                "unit_id": ship.unit_id,
+                "target_id": target.unit_id,
+                "count": count,
+                "shield": facing_shield,
+                "range": dist,
+            },
+        )
+        return {"type": "ACK", "broadcast": True}
+
+    def _resolve_boarding_combat(self) -> None:
+        """(D7.3 / D7.5) Resolve end-of-turn Marine combat and check for ship capture."""
+        for ship in self.units.values():
+            if ship.destroyed or not ship.enemy_boarding_parties:
+                continue
+
+            for attacker_owner in list(ship.enemy_boarding_parties.keys()):
+                atk_bp = ship.enemy_boarding_parties.get(attacker_owner, 0)
+                if atk_bp <= 0:
+                    ship.enemy_boarding_parties.pop(attacker_owner, None)
+                    continue
+
+                def_bp = ship.boarding_parties
+                atk_roll = self.rng.d6()
+                def_roll = self.rng.d6()
+
+                # D7.31: Casualties scale with force size and 1d6 roll (1-2: 0, 3-4: 1, 5-6: 2 per 4 BP, min 1 on 5-6)
+                def _casualties(force: int, roll: int) -> int:
+                    if force <= 0 or roll <= 2:
+                        return 0
+                    base = max(1, (force + 3) // 4)
+                    return base if roll <= 4 else base * 2
+
+                def_losses = min(def_bp, _casualties(atk_bp, atk_roll))
+                atk_losses = min(atk_bp, _casualties(def_bp, def_roll))
+
+                ship.boarding_parties = max(0, def_bp - def_losses)
+                remaining_atk = max(0, atk_bp - atk_losses)
+
+                if remaining_atk > 0:
+                    ship.enemy_boarding_parties[attacker_owner] = remaining_atk
+                else:
+                    ship.enemy_boarding_parties.pop(attacker_owner, None)
+
+                self._emit(
+                    category="TRANSPORTER",
+                    owner=attacker_owner,
+                    public_text=(
+                        f"(D7.3) Boarding combat aboard {ship.name}: "
+                        f"{attacker_owner} (d6={atk_roll}) inflicts {def_losses} loss(es); "
+                        f"{ship.owner} (d6={def_roll}) inflicts {atk_losses} loss(es). "
+                        f"Remaining: {remaining_atk} atk vs {ship.boarding_parties} def."
+                    ),
+                    public_data={
+                        "unit_id": ship.unit_id,
+                        "attacker": attacker_owner,
+                        "defender": ship.owner,
+                        "atk_roll": atk_roll,
+                        "def_roll": def_roll,
+                        "atk_losses": atk_losses,
+                        "def_losses": def_losses,
+                        "atk_remaining": remaining_atk,
+                        "def_remaining": ship.boarding_parties,
+                    },
+                )
+
+                # D7.5: Ship Capture when all defenders are eliminated and attackers survive
+                if ship.boarding_parties == 0 and remaining_atk > 0:
+                    prev_owner = ship.owner
+                    ship.owner = attacker_owner
+                    ship.boarding_parties = remaining_atk
+                    ship.enemy_boarding_parties.pop(attacker_owner, None)
+                    self._clear_tractor_link(ship)
+
+                    self._emit(
+                        category="SYSTEM",
+                        owner=attacker_owner,
+                        public_text=(
+                            f"(D7.5) CAPTURE! {attacker_owner} boarding parties capture {ship.name} "
+                            f"from {prev_owner} with {remaining_atk} Marine(s) remaining!"
+                        ),
+                        public_data={
+                            "unit_id": ship.unit_id,
+                            "captured_by": attacker_owner,
+                            "previous_owner": prev_owner,
+                            "garrison": remaining_atk,
+                        },
+                    )
+                    break
+    
+    def _ship_explosion_strength(self, ship: Any) -> int:
+        """(D17.1) Base explosion strength equals the ship's warp engine capacity."""
+        if hasattr(ship, "explosion_strength"):
+            return int(ship.explosion_strength)
+        if hasattr(ship, "max_systems") and "warp" in ship.max_systems:
+            return int(ship.max_systems["warp"])
+        return max(10, int(ship.systems.get("warp", 30)))
+    
+    def _is_ship_on_board(self, u: Any) -> bool:
+        return (
+            not getattr(u, "destroyed", False)
+            and not getattr(u, "disengaged", False)
+            and not getattr(u, "retreated", False)
+        )
+
+    def _check_game_over(self) -> bool:
+        
+        """End the game only when one (or both) sides have no ships left on the board."""
+        if self.phase == "GAME_OVER":
+            return True
+
+        alive_owners = sorted(self._active_owners())
+        if len(alive_owners) > 1:
+            return False
+
+        self.phase = "GAME_OVER"
+        winner = alive_owners[0] if len(alive_owners) == 1 else "DRAW"
+        if hasattr(self, "winner"):
+            self.winner = winner
+
+        survivors = [u.name for u in self.units.values() if self._is_ship_on_board(u)]
+        self._emit(
+            category="GAME_OVER",
+            owner=winner if winner != "DRAW" else None,
+            public_text=f"Battle concluded. Surviving unit(s): {survivors or ['None']}. Full EAF audit unlocked (B3.5).",
+            public_data={"winner": winner},
+        )
+        return True
+    
+    def submit_end_game_proposal(self, role: Owner, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Propose, accept, or withdraw a mutual-agreement end of game."""
+        if self.phase == "GAME_OVER":
+            return {"type": "ERROR", "message": "Game is already over."}
+
+        active = self._active_owners()
+        if role not in active:
+            return {"type": "ERROR", "message": "Only active factions on the board can propose ending the game."}
+
+        action = str((payload or {}).get("action", "PROPOSE")).upper()
+        if action == "CANCEL":
+            self.end_game_proposals.discard(role)
+            self._emit(
+                category="SYSTEM",
+                owner=role,
+                public_text=f"{role} withdrew their end-game proposal.",
+                public_data={"end_game_proposals": sorted(self.end_game_proposals)},
+            )
+            return {"type": "ACK", "broadcast": True}
+
+        self.end_game_proposals.add(role)
+
+        if active.issubset(self.end_game_proposals):
+            self.phase = "GAME_OVER"
+            if hasattr(self, "winner"):
+                self.winner = "MUTUAL_AGREEMENT"
+            survivors = [u.name for u in self.units.values() if self._is_ship_on_board(u)]
+            self._emit(
+                category="GAME_OVER",
+                public_text=(
+                    f"GAME OVER — Players agreed to end the battle. "
+                    f"Surviving unit(s): {survivors or ['None']}. Full EAF audit unlocked (B3.5)."
+                ),
+                public_data={"winner": "MUTUAL_AGREEMENT", "reason": "MUTUAL_AGREEMENT"},
+            )
+            return {"type": "ACK", "broadcast": True}
+
+        self._emit(
+            category="SYSTEM",
+            owner=role,
+            public_text=f"{role} proposes ending the game by mutual agreement.",
+            public_data={"end_game_proposals": sorted(self.end_game_proposals)},
+        )
+        return {"type": "ACK", "broadcast": True}
+    
+    def _trigger_ship_explosion(self, ship: Any, reason: str = "Destroyed") -> dict[str, Any]:
+        """(D17.0) Detonate a destroyed ship and apply shock damage to nearby units."""
+        if ship.exploded:
+            return {"explosion_strength": 0, "ships_hit": [], "seeking_hit": []}
+
+        ship.destroyed = True
+        ship.exploded = True
+        ship.self_destruct_tick = None
+        self._clear_tractor_link(ship)
+        self._enforce_drone_control_limit(ship)
+
+        strength = self._ship_explosion_strength(ship)
+        ships_hit: list[dict[str, Any]] = []
+        seeking_hit: list[dict[str, Any]] = []
+
+        # 1. Shock damage to nearby ships (Range 0: 100%, Range 1: 50%, Range 2: 25%)
+        for other in list(self.units.values()):
+            if other.unit_id == ship.unit_id or other.destroyed:
+                continue
+            dist = ship.pos.distance_to(other.pos)
+            if dist > 2:
+                continue
+
+            dmg = strength if dist == 0 else (strength // 2 if dist == 1 else strength // 4)
+            if dmg <= 0:
+                continue
+
+            shield_num = self._resolve_target_shield(ship, other)
+            shield_hp = 0 if self._shield_is_down(other, shield_num) else other.shields.get(shield_num, 0)
+            absorbed = min(shield_hp, dmg)
+            other.shields[shield_num] = max(0, other.shields.get(shield_num, 0) - absorbed)
+            internals = dmg - absorbed
+
+            if internals > 0:
+                # Apply overflow damage to hull/systems if helper exists, else track on hull
+                if hasattr(self, "_apply_internal_damage"):
+                    self._apply_internal_damage(other, internals)
+                else:
+                    hull = other.systems.get("hull", 0)
+                    other.systems["hull"] = max(0, hull - internals)
+
+            ships_hit.append({
+                "unit_id": other.unit_id,
+                "range": dist,
+                "shield": shield_num,
+                "damage": dmg,
+                "shield_absorbed": absorbed,
+                "internals": internals,
+            })
+
+        # 2. Shock damage to nearby seeking weapons & shuttles
+        for sw in list(self.seeking_weapons.values()):
+            if sw.destroyed:
+                continue
+            dist = ship.pos.distance_to(sw.pos)
+            if dist > 2:
+                continue
+
+            dmg = strength if dist == 0 else (strength // 2 if dist == 1 else strength // 4)
+            if dmg <= 0:
+                continue
+
+            sw.hp = max(0, sw.hp - dmg)
+            if sw.hp <= 0:
+                sw.destroyed = True
+            seeking_hit.append({
+                "unit_id": sw.unit_id,
+                "range": dist,
+                "damage": dmg,
+                "destroyed": sw.destroyed,
+            })
+
+        self._emit(
+            category="DAMAGE",
+            owner=ship.owner,
+            public_text=(
+                f"(D17.0) {ship.name} EXPLODES at {ship.pos.to_sfb()} ({reason}, Strength {strength})! "
+                f"Hit {len(ships_hit)} ship(s) and {len(seeking_hit)} seeking/shuttle unit(s)."
+            ),
+            public_data={
+                "unit_id": ship.unit_id,
+                "reason": reason,
+                "strength": strength,
+                "ships_hit": ships_hit,
+                "seeking_hit": seeking_hit,
+            },
+        )
+        self._check_game_over()
+        return {"explosion_strength": strength, "ships_hit": ships_hit, "seeking_hit": seeking_hit}
+
+    def initiate_self_destruct(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
+        """(G14.0) Arm or cancel a ship's 32-impulse (1-turn) self-destruct sequence."""
+        if self.phase not in ("6B_IMPULSE_ACTIVITY", "6D_DIRECT_FIRE"):
+            return {"type": "ERROR", "message": f"(G14.0) Cannot toggle self-destruct during {self.phase}."}
+
+        uid = payload.get("unit_id")
+        cancel = bool(payload.get("cancel", False))
+        delay = int(payload.get("delay", 32))
+
+        owned = self._units_for_owner(role)
+        ship = next((u for u in owned if u.unit_id == uid), owned[0] if owned else None)
+        if not ship or ship.destroyed:
+            return {"type": "ERROR", "message": "No active ship for this role."}
+
+        if cancel:
+            if ship.self_destruct_tick is None:
+                return {"type": "ERROR", "message": f"(G14.0) {ship.name} does not have self-destruct armed."}
+            ship.self_destruct_tick = None
+            self._emit(
+                category="SYSTEM",
+                owner=role,
+                public_text=f"(G14.0) {ship.name} CANCELS self-destruct sequence.",
+                public_data={"unit_id": ship.unit_id, "armed": False},
+            )
+            return {"type": "ACK", "broadcast": True}
+
+        if ship.self_destruct_tick is not None:
+            return {"type": "ERROR", "message": f"(G14.0) {ship.name} self-destruct is already armed."}
+
+        ship.self_destruct_tick = self.current_tick + max(1, delay)
+        self._emit(
+            category="SYSTEM",
+            owner=role,
+            public_text=(
+                f"(G14.0) {ship.name} ARMS self-destruct! Detonation in {max(1, delay)} impulse(s) "
+                f"(tick {ship.self_destruct_tick})."
+            ),
+            public_data={
+                "unit_id": ship.unit_id,
+                "armed": True,
+                "detonate_tick": ship.self_destruct_tick,
+            },
+        )
+        return {"type": "ACK", "broadcast": True}
+
+    def _process_self_destructs(self) -> None:
+        """(G14.1) Detonate any ships whose self-destruct countdown has reached 0."""
+        tick = self.current_tick
+        for ship in list(self.units.values()):
+            if ship.destroyed or ship.self_destruct_tick is None:
+                continue
+            if tick >= ship.self_destruct_tick:
+                self._trigger_ship_explosion(ship, reason="G14.0 Self-Destruct")
+                
     def lay_tbomb(self, role: Owner, payload: dict[str, Any]) -> dict[str, Any]:
         """(M2.0) Transport a T-Bomb mine into a target hex within Range 5."""
         if self.phase not in ("6A_MOVEMENT", "6B_IMPULSE_ACTIVITY", "6D_DIRECT_FIRE"):
@@ -2909,13 +3494,56 @@ class GameEngine:
             return {"type": "ERROR", "message": f"(J1.0) {ship.name} has no available shuttles to launch."}
 
         stype = str(payload.get("shuttle_type", "ADMIN")).upper()
-        if stype not in ("ADMIN", "SUICIDE", "WILD_WEASEL"):
-            return {"type": "ERROR", "message": f"Invalid shuttle_type {stype!r}; use ADMIN, SUICIDE, or WILD_WEASEL."}
+        if stype not in ("ADMIN", "SUICIDE", "WILD_WEASEL", "SCATTER_PACK"):
+         return {
+             "type": "ERROR",
+             "message": f"Invalid shuttle_type {stype!r}; use ADMIN, SUICIDE, WILD_WEASEL, or SCATTER_PACK.",
+         }
 
         tick = self.current_tick
         shuttle_id = f"shuttle_{self._next_drone_num}"
         self._next_drone_num += 1
 
+        if stype == "SCATTER_PACK":
+         ship.shuttles_available -= 1
+         target_id = str(payload.get("target_id", ""))
+         sp = SeekingWeaponRuntime(
+             unit_id=shuttle_id,
+             name=f"{ship.name} SP",
+             owner=ship.owner,
+             color=ship.color,
+             launcher_id=ship.unit_id,
+             target_id=target_id,
+             weapon_type="SCATTER_PACK",
+             pos=ship.pos,
+             facing=ship.facing,
+             speed=6,
+             hp=6,
+             max_hp=6,
+             warhead=0,
+             launch_tick=tick,
+             expires_at_tick=tick + 32,
+             scatter_pack_deploy_tick=tick + 2,
+             scatter_pack_target_id=target_id,
+         )
+         self.seeking_weapons[shuttle_id] = sp
+         self._emit(
+             category="SHUTTLE",
+             owner=ship.owner,
+             public_text=(
+                 f"(J5.0) {ship.name} launches Scatter-Pack {shuttle_id} at {ship.pos.to_sfb()} "
+                 f"(deploys in 2 impulses)."
+             ),
+             public_data={
+                 "unit_id": ship.unit_id,
+                 "shuttle_id": shuttle_id,
+                 "shuttle_type": "SCATTER_PACK",
+                 "deploy_tick": sp.scatter_pack_deploy_tick,
+                 "target_id": target_id,
+             },
+         )
+         return {"type": "ACK", "broadcast": True}
+        
         if stype == "WILD_WEASEL":
             if ship.active_weasel_id is not None:
                 return {"type": "ERROR", "message": f"(J3.2) {ship.name} already has an active Wild Weasel."}
@@ -3808,9 +4436,13 @@ class GameEngine:
             ship.transporters_used_this_turn = 0
             ship.labs_used_this_turn = 0
             self._clear_tractor_link(ship)
+            self._resolve_boarding_combat()
             ship.em_decel_active = False
             ship.erratic_maneuvers = False
             ship.mid_turn_speed_changed = False
+            ship.het_count_this_turn = 0
+            ship.het_broken_down = False
+            ship.tac_used_this_impulse = False
             ship.ecm = 0
             ship.eccm = 0
             ship.general_reinforcement_pts = 0
@@ -3972,4 +4604,5 @@ class GameEngine:
             "auto_pass_above_range": self.auto_pass_above_range.get(role) if role != "TABLE" else None,
             "latest_event_seq": self.combat_log.latest_seq,
             "recent_events": self.get_combat_log(role, limit=25),
+            "end_game_proposals": sorted(self.end_game_proposals),
         }

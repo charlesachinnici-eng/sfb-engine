@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,7 @@ from engine.ship_loader import (
 )
 from server.room_manager import RoomManager
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 WEB_DIR = BASE_DIR / "web"
 
 app = FastAPI(title="Star Fleet Battles Engine")
@@ -43,6 +44,7 @@ WS_COMMAND_ALIASES: dict[str, str] = {
     "LOCK_TRACTOR": "ESTABLISH_TRACTOR",
     "IDENTIFY_SEEKING_WEAPON": "IDENTIFY_SEEKING",
     "LAB_SCAN": "IDENTIFY_SEEKING",
+    "TAC": "TACTICAL_MANEUVER",
 }
 
 
@@ -64,8 +66,13 @@ def _ship_summary(tpl: ShipTemplate) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# HTML Page Routes
+# Health & HTML Page Routes
 # ---------------------------------------------------------------------------
+
+@app.get("/health")
+async def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
 
 @app.get("/")
 async def index_page() -> FileResponse:
@@ -249,10 +256,6 @@ async def get_match_log(
         "events": events,
     }
 
-
-@app.get("/health")
-async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
 
 # ---------------------------------------------------------------------------
 # Authoritative WebSocket Endpoints (MatchRoom + SQLite Event Sourcing)
