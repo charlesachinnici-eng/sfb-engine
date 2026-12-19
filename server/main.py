@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import secrets
 import sys
+import json
 from pathlib import Path
 from typing import Any
 
@@ -311,3 +312,13 @@ async def ws_match_path(
     scenario_id: str | None = Query(default=None),
 ) -> None:
     await _handle_match_websocket(websocket, match_id, role, token=token, scenario_id=scenario_id)
+    
+@app.get("/api/reference")
+async def get_reference_tables():
+    weapons_dir = Path(__file__).resolve().parent.parent / "data" / "weapons"
+    out = {}
+    for name in ("phasers", "heavy_weapons", "seeking_weapons"):
+        p = weapons_dir / f"{name}.json"
+        if p.exists():
+            out[name] = json.loads(p.read_text(encoding="utf-8"))
+    return out

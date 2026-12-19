@@ -349,5 +349,247 @@
   </aside>
 
   <script src="/static/app.js"></script>
+<!-- Slide-out Help & Quick-Reference Drawer -->
+  <div id="help-backdrop"></div>
+  <section id="help-drawer" aria-hidden="true">
+    <div class="help-head">
+      <h2>Help &amp; Tactical Quick-Reference</h2>
+      <button id="btn-close-help" class="small" type="button">Close (Esc)</button>
+    </div>
+    <div class="help-tabs">
+      <button class="help-tab active" data-pane="pane-ui" type="button">UI Guide</button>
+      <button class="help-tab" data-pane="pane-phasers" type="button">Phasers</button>
+      <button class="help-tab" data-pane="pane-heavy" type="button">Photon &amp; Disruptor</button>
+      <button class="help-tab" data-pane="pane-plasma" type="button">Plasma</button>
+      <button class="help-tab" data-pane="pane-sop" type="button">SOP &amp; EW</button>
+    </div>
+
+    <div class="help-body">
+      <!-- TAB 1: UI GUIDE -->
+      <div id="pane-ui" class="help-pane active">
+        <h4>Map &amp; Session</h4>
+        <ul>
+          <li><strong>Pan / Zoom:</strong> Drag anywhere on the hex map to pan; scroll wheel or pinch to zoom.</li>
+          <li><strong>Start or Join:</strong> Click <strong>Lobby</strong> to launch a new scenario match or rejoin a saved match. Share the URL or match ID with your opponent.</li>
+          <li><strong>Claim Side:</strong> Pick your empire in the <strong>Role</strong> dropdown. In multi-ship games, switch ships with the <strong>Active Unit</strong> dropdown.</li>
+        </ul>
+
+        <h4>Turn Phases</h4>
+        <ul>
+          <li><strong>Phase 1 &middot; Energy Allocation (B3.1):</strong> Set Warp/Impulse movement, Phaser Capacitor, EW (max 6), Reserve, Tractor, DC, Shield Reinforcement, and Heavy/Plasma arming, then click <strong>Lock Energy Allocation</strong>.</li>
+          <li><strong>6A &middot; Movement &amp; HET:</strong> Use <strong>Turn L / Fwd / Turn R / Slip L / Slip R</strong>, or pick a facing and click <strong>Execute HET (5)</strong>.</li>
+          <li><strong>6B &middot; Seeking Launch:</strong> Select ready drone racks or armed plasma torpedoes and click <strong>Lock Launches</strong>, or <strong>Pass 6B</strong>.</li>
+          <li><strong>6D &middot; Direct-Fire &amp; PD:</strong> Select weapons + targets and click <strong>Lock Selected Fire</strong>, or <strong>Lock Pass</strong>. Set <strong>Auto-Pass Range &gt;</strong> to skip empty long-range impulses.</li>
+        </ul>
+
+        <h4>Tactical Controls, SSD &amp; Log</h4>
+        <ul>
+          <li><strong>Maneuvers:</strong> Emergency Decel, Erratic Maneuvers (C10.0), Decloak (G13.2), and Mid-Turn Speed Change (C12.0).</li>
+          <li><strong>Systems:</strong> Tractor Beams (max R3), Shuttles / Wild Weasels / Scatter-Packs, Transporters (Raids &amp; T-Bombs, max R5), Labs (Plasma ID), Voluntary Shield Drop, and Damage Control Repair.</li>
+          <li><strong>Arc Preview &amp; Log:</strong> Click any unit on the map and press <strong>Check Shot</strong> to inspect range, arc, and facing shield. Filter the Combat Log or export it as <strong>.TXT</strong>.</li>
+        </ul>
+      </div>
+
+      <!-- TAB 2: PHASERS (DYNAMICALLY POPULATED) -->
+      <div id="pane-phasers" class="help-pane">
+        <div id="phaser-source-note" class="ref-note">Loading live phaser tables...</div>
+        <div id="phaser-tables-mount"></div>
+      </div>
+
+      <!-- TAB 3: PHOTON & DISRUPTOR -->
+      <div id="pane-heavy" class="help-pane">
+        <h4>Photon Torpedo (E4.0)</h4>
+        <div class="ref-note">Standard: 2+2 energy, 8 dmg (hold 1) &middot; Overload: +4 energy, 16 dmg (max R8, hold 2) &middot; Proximity: 4 dmg (R9&ndash;30).</div>
+        <table class="ref-table">
+          <thead><tr><th>Range</th><th>0&ndash;1</th><th>2</th><th>3&ndash;4</th><th>5&ndash;8</th><th>9&ndash;12</th><th>13&ndash;30</th></tr></thead>
+          <tbody>
+            <tr><td>Std / Ovl Hit</td><td>1&ndash;6</td><td>1&ndash;5</td><td>1&ndash;4</td><td>1&ndash;3</td><td>1&ndash;2*</td><td>1*</td></tr>
+            <tr><td>Proximity Hit</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>1&ndash;4</td><td>1&ndash;3</td></tr>
+          </tbody>
+        </table>
+        <div class="ref-note">*Overloads cannot fire beyond Range 8.</div>
+
+        <h4>Disruptor Bolt (E3.0)</h4>
+        <div class="ref-note">Standard: 2 energy (1-turn arm) &middot; Overload: 4 energy (max R8). Klingon UIM shifts die roll by &minus;1.</div>
+        <table class="ref-table">
+          <thead><tr><th>Range</th><th>0&ndash;1</th><th>2</th><th>3&ndash;4</th><th>5&ndash;8</th><th>9&ndash;15</th><th>16&ndash;22</th><th>23&ndash;30</th></tr></thead>
+          <tbody>
+            <tr><td>Hit Roll</td><td>1&ndash;5</td><td>1&ndash;5</td><td>1&ndash;5</td><td>1&ndash;4</td><td>1&ndash;4</td><td>1&ndash;3</td><td>1&ndash;2</td></tr>
+            <tr><td>Std Damage</td><td>5</td><td>4</td><td>4</td><td>3</td><td>3</td><td>2</td><td>2</td></tr>
+            <tr><td>Ovl Damage</td><td>10</td><td>8</td><td>8</td><td>6</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB 4: PLASMA -->
+      <div id="pane-plasma" class="help-pane">
+        <h4>Plasma Torpedo Warhead Decay (FP1.0)</h4>
+        <div class="ref-note">Damage by hexes traveled after launch (Speed 32). Pseudo-plasmas deal 0 damage (scan with Labs, G4.0).</div>
+        <table class="ref-table">
+          <thead><tr><th>Hexes</th><th>0&ndash;5</th><th>6&ndash;10</th><th>11&ndash;12</th><th>13&ndash;15</th><th>16&ndash;18</th><th>19&ndash;20</th><th>21&ndash;25</th><th>26&ndash;30</th></tr></thead>
+          <tbody>
+            <tr><td>Plasma-F</td><td>20</td><td>15</td><td>10</td><td>5</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+            <tr><td>Plasma-G</td><td>20</td><td>20</td><td>15</td><td>15</td><td>10</td><td>5</td><td>&mdash;</td><td>&mdash;</td></tr>
+            <tr><td>Plasma-S</td><td>30</td><td>30</td><td>20</td><td>20</td><td>15</td><td>15</td><td>10</td><td>&mdash;</td></tr>
+            <tr><td>Plasma-R</td><td>50</td><td>50</td><td>40</td><td>40</td><td>30</td><td>30</td><td>20</td><td>10</td></tr>
+          </tbody>
+        </table>
+
+        <h4>Plasma Bolt &mdash; Direct Fire (FP5.0)</h4>
+        <div class="ref-note">Deals half the seeking warhead damage for the range bracket.</div>
+        <table class="ref-table">
+          <thead><tr><th>Range</th><th>0&ndash;5</th><th>6&ndash;10</th><th>11&ndash;15</th></tr></thead>
+          <tbody>
+            <tr><td>Hit Roll</td><td>1&ndash;4</td><td>1&ndash;3</td><td>1&ndash;2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB 5: SOP & EW -->
+      <div id="pane-sop" class="help-pane">
+        <h4>Impulse Sequence of Play (B2.0)</h4>
+        <ul>
+          <li><strong>Phase 1:</strong> Energy Allocation (secret, simultaneous lock).</li>
+          <li><strong>6A:</strong> Ship Movement, HETs, Tactical Maneuvers, and Mid-Turn Speed Changes.</li>
+          <li><strong>6B:</strong> Seeking Weapon Launches (Drones, Plasma, Shuttles, Probes).</li>
+          <li><strong>6C:</strong> Seeking Weapon &amp; Shuttle Movement, Tractor Locks, and Impacts.</li>
+          <li><strong>6D:</strong> Direct-Fire Weapons, Plasma Bolts, and ADD Point Defense.</li>
+          <li><strong>6E:</strong> Transporters (Hit-and-Run Raids, T-Bombs), Lab Scans, and Damage Control.</li>
+        </ul>
+
+        <h4>Electronic Warfare Shifts (D6.0)</h4>
+        <div class="ref-note">Net ECM = Target ECM &minus; Firer ECCM (max 6 EW per ship). Shifts apply to direct-fire die rolls.</div>
+        <table class="ref-table">
+          <thead><tr><th>Net ECM</th><th>0</th><th>1&ndash;2</th><th>3&ndash;5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr><td>Die Roll Shift</td><td>0</td><td>+1</td><td>+2</td><td>+3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const drawer = document.getElementById("help-drawer");
+      const backdrop = document.getElementById("help-backdrop");
+      const openBtn = document.getElementById("btn-open-help");
+      const closeBtn = document.getElementById("btn-close-help");
+      const tabs = document.querySelectorAll(".help-tab");
+      const panes = document.querySelectorAll(".help-pane");
+
+      const FALLBACK_PHASERS = {
+        PH1: [
+          { max_range: 0, damage_by_roll: [9,8,7,6,5,4] }, { max_range: 1, damage_by_roll: [8,7,5,4,4,4] },
+          { max_range: 2, damage_by_roll: [7,6,5,4,4,3] }, { max_range: 3, damage_by_roll: [6,5,4,4,4,3] },
+          { max_range: 4, damage_by_roll: [5,5,4,4,3,2] }, { max_range: 5, damage_by_roll: [5,4,4,3,3,2] },
+          { max_range: 8, damage_by_roll: [4,3,3,2,1,0] }, { max_range: 15, damage_by_roll: [3,2,1,0,0,0] },
+          { max_range: 25, damage_by_roll: [2,1,0,0,0,0] }, { max_range: 50, damage_by_roll: [1,1,0,0,0,0] },
+          { max_range: 75, damage_by_roll: [1,0,0,0,0,0] }
+        ],
+        PH2: [
+          { max_range: 0, damage_by_roll: [6,6,6,5,5,5] }, { max_range: 1, damage_by_roll: [5,5,4,4,4,3] },
+          { max_range: 2, damage_by_roll: [5,4,4,4,3,3] }, { max_range: 3, damage_by_roll: [4,4,4,3,3,3] },
+          { max_range: 8, damage_by_roll: [3,2,1,1,0,0] }, { max_range: 15, damage_by_roll: [2,1,1,0,0,0] },
+          { max_range: 30, damage_by_roll: [1,1,0,0,0,0] }, { max_range: 50, damage_by_roll: [1,0,0,0,0,0] }
+        ],
+        PH3: [
+          { max_range: 0, damage_by_roll: [4,4,4,4,4,3] }, { max_range: 1, damage_by_roll: [4,4,4,4,3,3] },
+          { max_range: 2, damage_by_roll: [4,4,4,3,2,1] }, { max_range: 3, damage_by_roll: [3,2,1,0,0,0] },
+          { max_range: 8, damage_by_roll: [1,1,0,0,0,0] }, { max_range: 15, damage_by_roll: [1,0,0,0,0,0] }
+        ],
+        PH4: [
+          { max_range: 3, damage_by_roll: [20,20,20,20,15,15] }, { max_range: 5, damage_by_roll: [20,20,15,15,12,10] },
+          { max_range: 6, damage_by_roll: [20,15,12,11,10,9] }, { max_range: 7, damage_by_roll: [15,12,11,10,9,8] },
+          { max_range: 8, damage_by_roll: [12,11,10,9,8,7] }, { max_range: 9, damage_by_roll: [10,9,8,8,7,6] },
+          { max_range: 10, damage_by_roll: [8,8,7,6,5,5] }, { max_range: 13, damage_by_roll: [6,6,5,4,3,3] },
+          { max_range: 17, damage_by_roll: [5,4,4,3,3,2] }, { max_range: 25, damage_by_roll: [4,3,2,1,1,0] },
+          { max_range: 40, damage_by_roll: [3,2,1,0,0,0] }, { max_range: 70, damage_by_roll: [2,1,0,0,0,0] },
+          { max_range: 100, damage_by_roll: [1,0,0,0,0,0] }
+        ]
+      };
+
+      function renderPhaserTables(phasersObj, isLive) {
+        const mount = document.getElementById("phaser-tables-mount");
+        const note = document.getElementById("phaser-source-note");
+        note.textContent = isLive
+          ? "Live tables loaded from engine data/weapons/phasers.json (Die rolls 1-6)."
+          : "Built-in Captain's Basic Set phaser tables (Die rolls 1-6).";
+
+        const titles = {
+          PH1: "Type I Phaser (PH-1 · 1 Energy)",
+          PH2: "Type II Phaser (PH-2 · 1 Energy)",
+          PH3: "Type III Phaser (PH-3 · 0.5 Energy)",
+          PH4: "Type IV Phaser (PH-4 · Base Heavy)"
+        };
+
+        let html = "";
+        for (const key of ["PH1", "PH2", "PH3", "PH4"]) {
+          const rows = phasersObj[key];
+          if (!Array.isArray(rows)) continue;
+          html += `<h4>${titles[key] || key}</h4><table class="ref-table"><thead><tr><th>Range</th>`;
+          let prev = 0;
+          const labels = rows.map((r, i) => {
+            const label = i === 0 ? (r.max_range === 0 ? "0" : `0-${r.max_range}`)
+              : (r.max_range === prev ? `${r.max_range}` : `${prev}-${r.max_range}`);
+            prev = r.max_range + 1;
+            return label;
+          });
+          labels.forEach(l => { html += `<th>${l}</th>`; });
+          html += `</tr></thead><tbody>`;
+          for (let die = 0; die < 6; die++) {
+            html += `<tr><td>Roll ${die + 1}</td>`;
+            rows.forEach(r => {
+              const dmg = r.damage_by_roll[die];
+              html += `<td>${dmg === 0 ? "&mdash;" : dmg}</td>`;
+            });
+            html += `</tr>`;
+          }
+          html += `</tbody></table>`;
+        }
+        mount.innerHTML = html;
+      }
+
+      let loaded = false;
+      async function loadReference() {
+        if (loaded) return;
+        loaded = true;
+        try {
+          const res = await fetch("/api/reference");
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.phasers) {
+              renderPhaserTables(data.phasers, true);
+              return;
+            }
+          }
+        } catch (_) {}
+        renderPhaserTables(FALLBACK_PHASERS, false);
+      }
+
+      function setOpen(show) {
+        drawer.classList.toggle("open", show);
+        backdrop.classList.toggle("open", show);
+        drawer.setAttribute("aria-hidden", show ? "false" : "true");
+        if (show) loadReference();
+      }
+
+      openBtn?.addEventListener("click", () => setOpen(true));
+      closeBtn?.addEventListener("click", () => setOpen(false));
+      backdrop?.addEventListener("click", () => setOpen(false));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("open")) setOpen(false);
+      });
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          panes.forEach(p => p.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.pane)?.classList.add("active");
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
