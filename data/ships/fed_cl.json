@@ -1,0 +1,67 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 14 — R2.5 Federation (Old) Light Cruiser (CL+ / AWR refit).",
+  "schema_version": "1.0",
+  "ship_id": "fed_cl",
+  "empire": "Federation",
+  "class_abbr": "CL",
+  "name": "Fed CL",
+  "size_class": 3,
+  "move_cost": "3/4",
+  "turn_mode_category": "C",
+  "breakdown_rating": 4,
+  "nimble": false,
+  "armor_boxes": 4,
+  "shields": {
+    "1": 24,
+    "2": 20,
+    "3": 18,
+    "4": 18,
+    "5": 18,
+    "6": 20
+  },
+  "power": {
+    "warp_engines": { "left_warp": 11, "right_warp": 11 },
+    "impulse": 4,
+    "reactors": 2,
+    "batteries": 2,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FX"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FX"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_5", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_6", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_7", "type": "PH3", "arcs": ["360"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_8", "type": "PH3", "arcs": ["360"], "standard_cost_per_turn": "0.5" },
+    {
+      "id": "phot_a", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    },
+    {
+      "id": "phot_b", "type": "PHOTON", "arcs": ["FA"],
+      "requires_warp_power": true, "arming_turns": 2,
+      "standard_cost_per_turn": "2", "max_overload_total": "8", "hold_cost": "1"
+    },
+    { "id": "drone_1", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 }
+  ],
+  "systems": {
+    "fwd_hull": 8,
+    "aft_hull": 6,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "sensor_track": [6, 6, 5, 3, 1, 0],
+    "scanner_track": [0, 0, 1, 3, 5, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 2,
+    "tractors": 2,
+    "labs": 4,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 6
+  },
+  "secret_tracks": { "crew_units": 30, "boarding_parties": 8, "probes_ammo": 5, "t_bombs": 4 }
+}

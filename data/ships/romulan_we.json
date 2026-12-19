@@ -1,0 +1,58 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 20 — R4.3 Romulan War Eagle Cruiser (Rear Phaser Refit). Center Hull (6) split 3/3 between fwd_hull and aft_hull for DAC.",
+  "schema_version": "1.0",
+  "ship_id": "romulan_we",
+  "empire": "Romulan",
+  "class_abbr": "WE",
+  "name": "Romulan War Eagle",
+  "size_class": 3,
+  "move_cost": "1",
+  "turn_mode_category": "D",
+  "breakdown_rating": 5,
+  "nimble": false,
+  "armor_boxes": 10,
+  "shields": {
+    "1": 24,
+    "2": 18,
+    "3": 16,
+    "4": 16,
+    "5": 16,
+    "6": 18
+  },
+  "power": {
+    "warp_engines": { "left_warp": 10, "right_warp": 10 },
+    "impulse": 4,
+    "reactors": 0,
+    "batteries": 3,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_5", "type": "PH3", "arcs": ["RA"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_6", "type": "PH3", "arcs": ["RA"], "standard_cost_per_turn": "0.5" },
+    {
+      "id": "pl_r_a", "type": "PLASMA_R", "arcs": ["FA"],
+      "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    }
+  ],
+  "systems": {
+    "fwd_hull": 3,
+    "aft_hull": 3,
+    "bridge": 2,
+    "aux_con": 0,
+    "emer_bridge": 0,
+    "sensor_track": [6, 6, 5, 4, 2, 0],
+    "scanner_track": [0, 0, 0, 3, 6, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 2,
+    "tractors": 2,
+    "labs": 2,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 5
+  },
+  "secret_tracks": { "crew_units": 20, "boarding_parties": 5, "probes_ammo": 5, "t_bombs": 4, "cloak_cost": 6 }
+}

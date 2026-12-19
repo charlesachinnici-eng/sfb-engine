@@ -1,0 +1,50 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 4 — R1.6 Large Freighter (F-L). Cannot disengage by acceleration; max acceleration 4 per turn; no T-bombs.",
+  "schema_version": "1.0",
+  "ship_id": "freighter_large",
+  "empire": "Civilian",
+  "class_abbr": "F-L",
+  "name": "Large Freighter",
+  "size_class": 4,
+  "move_cost": "1/2",
+  "turn_mode_category": "D",
+  "breakdown_rating": 1,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 12,
+    "2": 10,
+    "3": 10,
+    "4": 10,
+    "5": 10,
+    "6": 10
+  },
+  "power": {
+    "warp_engines": { "left_warp": 4, "right_warp": 4 },
+    "impulse": 2,
+    "reactors": 1,
+    "batteries": 1,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph2_1", "type": "PH2", "arcs": ["360"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_2", "type": "PH3", "arcs": ["RA"], "standard_cost_per_turn": "0.5" }
+  ],
+  "systems": {
+    "fwd_hull": 4,
+    "aft_hull": 4,
+    "bridge": 1,
+    "aux_con": 1,
+    "emer_bridge": 1,
+    "sensor_track": [6, 3, 0],
+    "scanner_track": [0, 2, 9],
+    "damage_control_track": [2, 2, 0],
+    "transporters": 1,
+    "tractors": 1,
+    "labs": 0,
+    "shuttles": 1,
+    "probes": 0,
+    "excess_damage": 3
+  },
+  "secret_tracks": { "crew_units": 2, "boarding_parties": 0, "probes_ammo": 0, "t_bombs": 0 }
+}

@@ -80,7 +80,7 @@ class ShipTemplate(BaseModel):
     size_class: int = Field(ge=1, le=5)
     move_cost: Energy = Field(gt=0)
     turn_mode_category: TurnModeCategory
-    breakdown_rating: int = Field(ge=2, le=6)
+    breakdown_rating: int = Field(ge=1, le=6)
     nimble: bool = False
     armor_boxes: int = Field(default=0, ge=0)
     shields: dict[int, int]

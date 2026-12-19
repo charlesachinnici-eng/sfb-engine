@@ -1,0 +1,52 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 16 — R2.7 Federation Scout (SC+ Refit). Center Hull split 3/3 between fwd_hull and aft_hull for DAC; 8 Special Sensors omitted until scout rules are added.",
+  "schema_version": "1.0",
+  "ship_id": "fed_sc",
+  "empire": "Federation",
+  "class_abbr": "SC",
+  "name": "Fed SC",
+  "size_class": 4,
+  "move_cost": "1/2",
+  "turn_mode_category": "C",
+  "breakdown_rating": 3,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 20,
+    "2": 16,
+    "3": 14,
+    "4": 14,
+    "5": 14,
+    "6": 16
+  },
+  "power": {
+    "warp_engines": { "center_warp": 15 },
+    "impulse": 4,
+    "reactors": 4,
+    "batteries": 2,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FX"], "arc_profile": "FH", "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FX"], "arc_profile": "FH", "standard_cost_per_turn": "1" },
+    { "id": "ph3_3", "type": "PH3", "arcs": ["LS"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_4", "type": "PH3", "arcs": ["RS"], "standard_cost_per_turn": "0.5" }
+  ],
+  "systems": {
+    "fwd_hull": 3,
+    "aft_hull": 3,
+    "bridge": 2,
+    "aux_con": 1,
+    "emer_bridge": 1,
+    "sensor_track": [6, 6, 5, 3, 1, 0],
+    "scanner_track": [0, 0, 1, 3, 5, 9],
+    "damage_control_track": [2, 2, 2, 0],
+    "transporters": 1,
+    "tractors": 1,
+    "labs": 4,
+    "shuttles": 2,
+    "probes": 1,
+    "excess_damage": 4
+  },
+  "secret_tracks": { "crew_units": 20, "boarding_parties": 6, "probes_ammo": 5, "t_bombs": 2 }
+}

@@ -1,0 +1,70 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 42 — R6.3 Gorn Light Cruiser (Plus & F-Refit).",
+  "schema_version": "1.0",
+  "ship_id": "gorn_cl",
+  "empire": "Gorn",
+  "class_abbr": "CL",
+  "name": "Gorn CL",
+  "size_class": 3,
+  "move_cost": "2/3",
+  "turn_mode_category": "D",
+  "breakdown_rating": 4,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 30,
+    "2": 24,
+    "3": 20,
+    "4": 20,
+    "5": 20,
+    "6": 24
+  },
+  "power": {
+    "warp_engines": { "left_warp": 12, "right_warp": 12 },
+    "impulse": 4,
+    "reactors": 2,
+    "batteries": 4,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["FA"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LS"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["RS"], "standard_cost_per_turn": "1" },
+    { "id": "ph3_5", "type": "PH3", "arcs": ["LS"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_6", "type": "PH3", "arcs": ["RS"], "standard_cost_per_turn": "0.5" },
+    {
+      "id": "pl_s_a", "type": "PLASMA_S", "arcs": ["LF", "L"],
+      "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    },
+    {
+      "id": "pl_s_b", "type": "PLASMA_S", "arcs": ["RF", "R"],
+      "arming_turns": 3, "standard_cost_per_turn": "2", "hold_cost": "2"
+    },
+    {
+      "id": "pl_f_c", "type": "PLASMA_F", "arcs": ["LF", "L"],
+      "arming_turns": 2, "standard_cost_per_turn": "2", "hold_cost": "1"
+    },
+    {
+      "id": "pl_f_d", "type": "PLASMA_F", "arcs": ["RF", "R"],
+      "arming_turns": 2, "standard_cost_per_turn": "2", "hold_cost": "1"
+    }
+  ],
+  "systems": {
+    "fwd_hull": 6,
+    "aft_hull": 6,
+    "bridge": 2,
+    "aux_con": 0,
+    "emer_bridge": 2,
+    "sensor_track": [6, 6, 5, 3, 2, 0],
+    "scanner_track": [0, 0, 1, 2, 4, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 3,
+    "tractors": 2,
+    "labs": 2,
+    "shuttles": 4,
+    "probes": 1,
+    "excess_damage": 6
+  },
+  "secret_tracks": { "crew_units": 30, "boarding_parties": 8, "probes_ammo": 5, "t_bombs": 4 }
+}

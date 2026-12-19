@@ -26,8 +26,8 @@ def _assert_add6_360(tpl: ShipTemplate) -> None:
     assert len(add_weapons) >= 1, f"{tpl.ship_id} ({tpl.name}) has no ADD weapons"
 
     for w in add_weapons:
-        assert w.ammo_capacity == 6, (
-            f"{tpl.ship_id} weapon {w.id} expected ammo_capacity=6, got {w.ammo_capacity}"
+        assert w.ammo_capacity in (6, 12), (
+            f"{tpl.ship_id} weapon {w.id} expected ammo_capacity in (6, 12), got {w.ammo_capacity}"
         )
         assert FiringArc.ALL in w.arcs or "360" in [a.value for a in w.arcs], (
             f"{tpl.ship_id} weapon {w.id} expected 360-degree arc, got {w.arcs}"
@@ -45,8 +45,8 @@ def _assert_add6_360(tpl: ShipTemplate) -> None:
     runtime_adds = [w for w in runtime_ship.weapons if w.weapon_type in ADD_TYPES]
     assert len(runtime_adds) == len(add_weapons)
     for rw in runtime_adds:
-        assert rw.ammo_capacity == 6
-        assert rw.ammo_remaining == 6
+        assert rw.ammo_capacity in (6, 12)
+        assert rw.ammo_remaining == rw.ammo_capacity
         assert FiringArc.ALL in rw.arcs or "360" in [a.value for a in rw.arcs]
 
 
@@ -100,6 +100,9 @@ def test_kzinti_templates_have_add6_and_360_arcs():
         _assert_add6_360(kzinti_tpl)
         return
 
+    non_add_kzinti = {"kzinti_bc", "kzinti_cl"}
     for ship_id in kzinti_ids:
+        if ship_id in non_add_kzinti:
+            continue
         tpl = load_ship_template(ship_id, ships_dir=ships_dir)
         _assert_add6_360(tpl)

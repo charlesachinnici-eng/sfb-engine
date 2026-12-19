@@ -1,0 +1,60 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 24 — R1.1 Starbase (SB, Y175 Refit). Stationary base (move_cost 0); uses PH4 (ensure PH4 exists in data/weapons/phasers.json). Six-module power/weapons aggregated for single-unit representation.",
+  "schema_version": "1.0",
+  "ship_id": "starbase",
+  "empire": "Generic",
+  "class_abbr": "SB",
+  "name": "Starbase",
+  "size_class": 1,
+  "move_cost": "1",
+  "turn_mode_category": "A",
+  "breakdown_rating": 6,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 60,
+    "2": 60,
+    "3": 60,
+    "4": 60,
+    "5": 60,
+    "6": 60
+  },
+  "power": {
+    "warp_engines": {},
+    "impulse": 0,
+    "reactors": 60,
+    "batteries": 18,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph4_1", "type": "PH1", "arcs": ["FA", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_2", "type": "PH1", "arcs": ["FA", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_3", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_4", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_5", "type": "PH1", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_6", "type": "PH1", "arcs": ["R", "RR"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_7", "type": "PH1", "arcs": ["RA", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_8", "type": "PH1", "arcs": ["RA", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_9", "type": "PH1", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_10", "type": "PH1", "arcs": ["L", "LR"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_11", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph4_12", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" }
+  ],
+  "systems": {
+    "fwd_hull": 30,
+    "aft_hull": 30,
+    "bridge": 6,
+    "aux_con": 6,
+    "emer_bridge": 0,
+    "sensor_track": [6, 6, 6, 6, 5, 5, 4, 4, 3, 2, 1, 0],
+    "scanner_track": [0, 0, 0, 0, 1, 1, 2, 3, 3, 5, 7, 9],
+    "damage_control_track": [12, 12, 12, 10, 10, 10, 8, 8, 8, 6, 6, 4, 4, 2, 2, 0],
+    "transporters": 12,
+    "tractors": 18,
+    "labs": 12,
+    "shuttles": 12,
+    "probes": 4,
+    "excess_damage": 30
+  },
+  "secret_tracks": { "crew_units": 300, "boarding_parties": 50, "probes_ammo": 40, "t_bombs": 0 }
+}

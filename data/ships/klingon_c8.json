@@ -1,0 +1,99 @@
+{
+  "_note": "Transcribed from Captain's Basic Set SSD Book (2011), Page 28 — R3.3 Klingon C8 Dreadnought (B-Refit & K-Refit).",
+  "schema_version": "1.0",
+  "ship_id": "klingon_c8",
+  "empire": "Klingon",
+  "class_abbr": "C8",
+  "name": "Klingon C8",
+  "size_class": 2,
+  "move_cost": "3/2",
+  "turn_mode_category": "D",
+  "breakdown_rating": 3,
+  "nimble": false,
+  "armor_boxes": 0,
+  "shields": {
+    "1": 36,
+    "2": 30,
+    "3": 24,
+    "4": 24,
+    "5": 24,
+    "6": 30
+  },
+  "power": {
+    "warp_engines": { "left_warp": 15, "center_warp": 12, "right_warp": 15 },
+    "impulse": 6,
+    "reactors": 4,
+    "batteries": 6,
+    "battery_capacity": "1"
+  },
+  "weapons": [
+    { "id": "ph1_1", "type": "PH1", "arcs": ["FX"], "arc_profile": "D2.33_KLINGON_FWD", "standard_cost_per_turn": "1" },
+    { "id": "ph1_2", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_3", "type": "PH1", "arcs": ["LF", "L"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_4", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph1_5", "type": "PH1", "arcs": ["RF", "R"], "standard_cost_per_turn": "1" },
+    { "id": "ph2_6", "type": "PH2", "arcs": ["LS"], "arc_profile": "D2.32_LEFT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph2_7", "type": "PH2", "arcs": ["LS"], "arc_profile": "D2.32_LEFT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph2_8", "type": "PH2", "arcs": ["RS"], "arc_profile": "D2.32_RIGHT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph2_9", "type": "PH2", "arcs": ["RS"], "arc_profile": "D2.32_RIGHT_WING", "standard_cost_per_turn": "1" },
+    { "id": "ph3_10", "type": "PH3", "arcs": ["LR"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_11", "type": "PH3", "arcs": ["LR"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_12", "type": "PH3", "arcs": ["RR"], "standard_cost_per_turn": "0.5" },
+    { "id": "ph3_13", "type": "PH3", "arcs": ["RR"], "standard_cost_per_turn": "0.5" },
+    {
+      "id": "disr_a", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_b", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_c", "type": "DISRUPTOR", "arcs": ["FX"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_d", "type": "DISRUPTOR", "arcs": ["FX"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_e", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    {
+      "id": "disr_f", "type": "DISRUPTOR", "arcs": ["FA"],
+      "requires_warp_power": false, "arming_turns": 1,
+      "standard_cost_per_turn": "2", "max_overload_total": "4"
+    },
+    { "id": "drone_1", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_2", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_3", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_4", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_5", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "drone_6", "type": "DRONE_RACK", "arcs": ["360"], "standard_cost_per_turn": "0", "ammo_capacity": 4 },
+    { "id": "add_1", "type": "ADD", "arcs": ["360"], "ammo_capacity": 12 }
+  ],
+  "systems": {
+    "fwd_hull": 10,
+    "aft_hull": 12,
+    "bridge": 2,
+    "aux_con": 2,
+    "emer_bridge": 2,
+    "security": 6,
+    "sensor_track": [6, 6, 5, 3, 1, 0],
+    "scanner_track": [0, 0, 1, 3, 5, 9],
+    "damage_control_track": [4, 4, 2, 2, 2, 0],
+    "transporters": 6,
+    "tractors": 5,
+    "labs": 4,
+    "shuttles": 4,
+    "probes": 1,
+    "excess_damage": 10
+  },
+  "secret_tracks": { "crew_units": 60, "boarding_parties": 10, "probes_ammo": 5, "t_bombs": 6 }
+}
