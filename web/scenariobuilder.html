@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SFB Scenario Builder · Map &amp; Terrain Editor</title>
+  <title>SFB Scenario Builder &middot; Map &amp; Terrain Editor</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #111827; --card: #0f172a; --border: #1e293b;
@@ -107,21 +107,16 @@
       aside { border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
-  <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
-  <script>
-    const saved = sessionStorage.getItem("sfb_last_match");
-    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
-  </script>
 </head>
 <body>
   <main>
     <div class="topbar">
-      <h1>SFB Scenario Builder · Map &amp; Terrain (P2.0)</h1>
+      <h1>SFB Scenario Builder &middot; Map &amp; Terrain (P2.0)</h1>
       <div class="row">
         <select id="scenario-select"></select>
         <button id="btn-load-scen" class="small">Load</button>
         <button id="btn-new-scen" class="small">+ New Scenario</button>
-        <a href="/" class="nav-link">Tactical Map</a>
+        <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
         <a href="/shipbuilder" class="nav-link">Shipbuilder</a>
       </div>
     </div>
@@ -130,7 +125,7 @@
     <div class="card">
       <h2>
         <span>Tactical Map Placement</span>
-        <span id="terrain-counts" style="font-weight:normal;color:var(--muted);font-size:10px;">Planets: 0 · Asteroids: 0</span>
+        <span id="terrain-counts" style="font-weight:normal;color:var(--muted);font-size:10px;">Planets: 0 &middot; Asteroids: 0</span>
       </h2>
 
       <div class="toolbar-row">
@@ -171,8 +166,8 @@
 
       <div class="card">
         <h2>Map &amp; Rules</h2>
-        <div class="field"><label>Map Columns (6–80)</label><input id="scen-cols" type="number" min="6" max="80" /></div>
-        <div class="field"><label>Map Rows (6–80)</label><input id="scen-rows" type="number" min="6" max="80" /></div>
+        <div class="field"><label>Map Columns (6&ndash;80)</label><input id="scen-cols" type="number" min="6" max="80" /></div>
+        <div class="field"><label>Map Rows (6&ndash;80)</label><input id="scen-rows" type="number" min="6" max="80" /></div>
         <div class="field"><label>Turn Limit (blank=none)</label><input id="scen-turnlimit" type="number" min="1" max="200" placeholder="None" /></div>
         <div class="field">
           <label for="scen-seeking">Seeking Weapons</label>
@@ -215,6 +210,10 @@
     <textarea id="json-preview" spellcheck="false"></textarea>
   </aside>
 
+  <script>
+    const saved = sessionStorage.getItem("sfb_last_match");
+    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
+  </script>
   <script src="/static/scenariobuilder.js"></script>
   <script src="/static/help_drawer.js"></script>
 </body>
