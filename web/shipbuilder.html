@@ -67,6 +67,11 @@
       aside { border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
+  <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
+  <script>
+    const saved = sessionStorage.getItem("sfb_last_match");
+    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
+  </script>
 </head>
 <body>
   <main>
@@ -159,5 +164,5 @@
   </aside>
 
   <script src="/static/shipbuilder.js"></script>
-</body>
+  <script src="/static/help_drawer.js"></script></body>
 </html>
