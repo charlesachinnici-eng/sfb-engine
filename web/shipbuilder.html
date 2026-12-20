@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SFB Shipbuilder · SSD Editor</title>
+  <title>SFB Shipbuilder &middot; SSD Editor</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #111827; --card: #0f172a; --border: #1e293b;
@@ -67,21 +67,16 @@
       aside { border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
-  <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
-  <script>
-    const saved = sessionStorage.getItem("sfb_last_match");
-    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
-  </script>
 </head>
 <body>
   <main>
     <div class="topbar">
-      <h1>SFB Shipbuilder · SSD Editor</h1>
+      <h1>SFB Shipbuilder &middot; SSD Editor</h1>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select id="template-select"></select>
         <button id="btn-load-tpl" class="small">Load</button>
         <button id="btn-new-tpl" class="small">+ New Ship</button>
-        <a href="/" class="nav-link">Tactical Map</a>
+        <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
         <a href="/scenariobuilder" class="nav-link">Scenario Builder</a>
       </div>
     </div>
@@ -116,7 +111,7 @@
 
       <!-- Shields -->
       <div class="card">
-        <h2>Shields (1–6)</h2>
+        <h2>Shields (1&ndash;6)</h2>
         <div class="field"><label>Shield #1 (Fwd)</label><input id="sh-1" type="number" min="0" max="80" /></div>
         <div class="field"><label>Shield #2</label><input id="sh-2" type="number" min="0" max="80" /></div>
         <div class="field"><label>Shield #3</label><input id="sh-3" type="number" min="0" max="80" /></div>
@@ -163,6 +158,11 @@
     <textarea id="json-preview" spellcheck="false"></textarea>
   </aside>
 
+  <script>
+    const saved = sessionStorage.getItem("sfb_last_match");
+    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
+  </script>
   <script src="/static/shipbuilder.js"></script>
-  <script src="/static/help_drawer.js"></script></body>
+  <script src="/static/help_drawer.js"></script>
+</body>
 </html>
