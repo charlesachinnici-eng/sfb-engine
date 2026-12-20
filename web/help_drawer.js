@@ -10,104 +10,28 @@
     } catch (_) {}
   }
 
-  // Inject self-contained styles
-  const style = document.createElement("style");
-  style.id = "sfb-help-drawer-styles";
-  style.textContent = `
-    #sfb-help-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
-      z-index: 9900; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
-    }
-    #sfb-help-backdrop.open { opacity: 1; pointer-events: auto; }
-    #sfb-help-drawer {
-      position: fixed; top: 0; right: 0; height: 100vh; width: min(560px, 95vw);
-      background: #111827; color: #e2e8f0; border-left: 1px solid #38bdf8;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      z-index: 9910; display: flex; flex-direction: column;
-      transform: translateX(100%); transition: transform 0.22s ease;
-      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.55);
-      box-sizing: border-box;
-    }
-    #sfb-help-drawer * { box-sizing: border-box; }
-    #sfb-help-drawer.open { transform: translateX(0); }
-    .sfb-help-head {
-      padding: 12px 14px; border-bottom: 1px solid #1e293b;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #0f172a;
-    }
-    .sfb-help-head h2 {
-      margin: 0; font-size: 13px; text-transform: uppercase;
-      letter-spacing: 0.08em; color: #38bdf8;
-    }
-    .sfb-help-close {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      border-radius: 4px; padding: 4px 8px; font-family: inherit; font-size: 11px; cursor: pointer;
-    }
-    .sfb-help-close:hover { border-color: #38bdf8; }
-    .sfb-help-tabs {
-      display: flex; gap: 6px; padding: 8px 14px;
-      border-bottom: 1px solid #1e293b; background: #0b1120; flex-wrap: wrap;
-    }
-    .sfb-help-tab {
-      font-size: 11px; padding: 4px 10px; border-radius: 4px; font-family: inherit;
-      background: #1e293b; color: #94a3b8; border: 1px solid #334155; cursor: pointer;
-    }
-    .sfb-help-tab.active { background: #0369a1; border-color: #38bdf8; color: #f8fafc; }
-    .sfb-help-body { padding: 14px; overflow-y: auto; flex: 1; font-size: 12px; line-height: 1.55; }
-    .sfb-help-pane { display: none; }
-    .sfb-help-pane.active { display: block; }
-    .sfb-help-pane h4 {
-      margin: 12px 0 6px 0; font-size: 11px; text-transform: uppercase;
-      color: #fbbf24; letter-spacing: 0.06em; border-bottom: 1px solid #1e293b; padding-bottom: 3px;
-    }
-    .sfb-help-pane h4:first-child { margin-top: 0; }
-    .sfb-help-pane ul { margin: 4px 0 8px 0; padding-left: 18px; color: #e2e8f0; }
-    .sfb-help-pane li { margin-bottom: 4px; }
-    .sfb-ref-table {
-      width: 100%; border-collapse: collapse; margin: 6px 0 12px 0; font-size: 11px;
-    }
-    .sfb-ref-table th, .sfb-ref-table td {
-      border: 1px solid #1e293b; padding: 4px 6px; text-align: center;
-    }
-    .sfb-ref-table th { background: #0f172a; color: #38bdf8; font-weight: bold; }
-    .sfb-ref-table td:first-child { text-align: left; color: #94a3b8; font-weight: bold; }
-    .sfb-ref-table tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
-    .sfb-ref-note { font-size: 11px; color: #94a3b8; margin: 4px 0 10px 0; }
-    #sfb-floating-nav {
-      position: fixed; bottom: 14px; right: 14px; z-index: 9800;
-      display: flex; gap: 8px; align-items: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .sfb-float-btn {
-      background: #0369a1; color: #f8fafc; border: 1px solid #38bdf8;
-      border-radius: 999px; padding: 7px 12px; font-size: 11px; font-family: inherit;
-      text-decoration: none; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    }
-    .sfb-float-btn.secondary { background: #1e293b; border-color: #475569; color: #e2e8f0; }
-    .sfb-float-btn:hover { filter: brightness(1.12); }
-  `;
-  document.head.appendChild(style);
+  // Styles live in theme.css (.sfb-backdrop, .sfb-drawer, .sfb-ref-table, .sfb-float-nav).
 
   // Inject backdrop + drawer DOM
   const wrapper = document.createElement("div");
   wrapper.innerHTML = `
-    <div id="sfb-help-backdrop"></div>
-    <section id="sfb-help-drawer" aria-hidden="true">
-      <div class="sfb-help-head">
+    <div id="sfb-help-backdrop" class="sfb-backdrop"></div>
+    <section id="sfb-help-drawer" class="sfb-drawer" aria-hidden="true">
+      <div class="sfb-drawer-head">
         <h2>Help &amp; Tactical Quick-Reference</h2>
-        <button id="sfb-btn-close-help" class="sfb-help-close" type="button">Close (Esc)</button>
+        <button id="sfb-btn-close-help" class="small" type="button">Close (Esc)</button>
       </div>
-      <div class="sfb-help-tabs">
-        <button class="sfb-help-tab active" data-pane="sfb-pane-ui" type="button">UI Guide</button>
-        <button class="sfb-help-tab" data-pane="sfb-pane-phasers" type="button">Phasers</button>
-        <button class="sfb-help-tab" data-pane="sfb-pane-heavy" type="button">Photon &amp; Disruptor</button>
-        <button class="sfb-help-tab" data-pane="sfb-pane-plasma" type="button">Plasma</button>
-        <button class="sfb-help-tab" data-pane="sfb-pane-sop" type="button">SOP &amp; EW</button>
-        <button class="sfb-help-tab" data-pane="sfb-pane-dac" type="button">DAC</button>
+      <div class="sfb-drawer-tabs">
+        <button class="sfb-drawer-tab active" data-pane="sfb-pane-ui" type="button">UI Guide</button>
+        <button class="sfb-drawer-tab" data-pane="sfb-pane-phasers" type="button">Phasers</button>
+        <button class="sfb-drawer-tab" data-pane="sfb-pane-heavy" type="button">Photon &amp; Disruptor</button>
+        <button class="sfb-drawer-tab" data-pane="sfb-pane-plasma" type="button">Plasma</button>
+        <button class="sfb-drawer-tab" data-pane="sfb-pane-sop" type="button">SOP &amp; EW</button>
+        <button class="sfb-drawer-tab" data-pane="sfb-pane-dac" type="button">DAC</button>
       </div>
 
-      <div class="sfb-help-body">
-        <div id="sfb-pane-ui" class="sfb-help-pane active">
+      <div class="sfb-drawer-body">
+        <div id="sfb-pane-ui" class="sfb-drawer-pane active">
           <h4>Map &amp; Session</h4>
           <ul>
             <li><strong>Pan / Zoom:</strong> Drag anywhere on the hex map to pan; scroll wheel or pinch to zoom.</li>
@@ -129,12 +53,12 @@
           </ul>
         </div>
 
-        <div id="sfb-pane-phasers" class="sfb-help-pane">
+        <div id="sfb-pane-phasers" class="sfb-drawer-pane">
           <div id="sfb-phaser-note" class="sfb-ref-note">Loading live phaser tables...</div>
           <div id="sfb-phaser-mount"></div>
         </div>
 
-        <div id="sfb-pane-heavy" class="sfb-help-pane">
+        <div id="sfb-pane-heavy" class="sfb-drawer-pane">
           <h4>Photon Torpedo (E4.0)</h4>
           <div class="sfb-ref-note">Standard: 2+2 energy, 8 dmg (hold 1) &middot; Overload: +4 energy, 16 dmg (max R8, hold 2) &middot; Proximity: 4 dmg (R9&ndash;30).</div>
           <table class="sfb-ref-table">
@@ -158,7 +82,7 @@
           </table>
         </div>
 
-        <div id="sfb-pane-plasma" class="sfb-help-pane">
+        <div id="sfb-pane-plasma" class="sfb-drawer-pane">
           <h4>Plasma Torpedo Warhead Decay (FP1.0)</h4>
           <div class="sfb-ref-note">Damage by hexes traveled after launch (Speed 32). Pseudo-plasmas deal 0 damage (scan with Labs, G4.0).</div>
           <table class="sfb-ref-table">
@@ -181,7 +105,7 @@
           </table>
         </div>
 
-        <div id="sfb-pane-sop" class="sfb-help-pane">
+        <div id="sfb-pane-sop" class="sfb-drawer-pane">
           <h4>Impulse Sequence of Play (B2.0)</h4>
           <ul>
             <li><strong>Phase 1:</strong> Energy Allocation (secret, simultaneous lock).</li>
@@ -201,7 +125,7 @@
           </table>
         </div>
 
-        <div id="sfb-pane-dac" class="sfb-help-pane">
+        <div id="sfb-pane-dac" class="sfb-drawer-pane">
           <h4>Damage Allocation Chart (D4.0)</h4>
           <div id="sfb-dac-note" class="sfb-ref-note">Loading live DAC table...</div>
           <div id="sfb-dac-mount"></div>
@@ -211,39 +135,26 @@
   `;
   document.body.appendChild(wrapper);
 
-  // Add floating navigation on builder pages (or if no #btn-open-help exists)
+  // Add floating Help trigger only if the page has no #btn-open-help button in its topbar
   const existingHelpBtn = document.getElementById("btn-open-help");
-  if (!isTacticalPage || !existingHelpBtn) {
+  if (!existingHelpBtn) {
     const floatNav = document.createElement("div");
     floatNav.id = "sfb-floating-nav";
-    if (!isTacticalPage) {
-      let backHref = "/";
-      try {
-        const saved = sessionStorage.getItem("sfb_last_match");
-        if (saved) backHref = "/" + saved;
-      } catch (_) {}
-      const backLink = document.createElement("a");
-      backLink.href = backHref;
-      backLink.className = "sfb-float-btn secondary";
-      backLink.textContent = "← Tactical Map";
-      floatNav.appendChild(backLink);
-    }
-    if (!existingHelpBtn) {
-      const floatHelp = document.createElement("button");
-      floatHelp.type = "button";
-      floatHelp.id = "sfb-float-help-btn";
-      floatHelp.className = "sfb-float-btn";
-      floatHelp.textContent = "? Help";
-      floatNav.appendChild(floatHelp);
-    }
+    floatNav.className = "sfb-float-nav";
+    const floatHelp = document.createElement("button");
+    floatHelp.type = "button";
+    floatHelp.id = "sfb-float-help-btn";
+    floatHelp.className = "sfb-float-btn";
+    floatHelp.textContent = "? Help";
+    floatNav.appendChild(floatHelp);
     document.body.appendChild(floatNav);
   }
 
   const drawer = document.getElementById("sfb-help-drawer");
   const backdrop = document.getElementById("sfb-help-backdrop");
   const closeBtn = document.getElementById("sfb-btn-close-help");
-  const tabs = drawer.querySelectorAll(".sfb-help-tab");
-  const panes = drawer.querySelectorAll(".sfb-help-pane");
+  const tabs = drawer.querySelectorAll(".sfb-drawer-tab");
+  const panes = drawer.querySelectorAll(".sfb-drawer-pane");
 
   const FALLBACK_PHASERS = {
     PH1: [
@@ -351,7 +262,7 @@
 
     if (!entries.length) {
       note.textContent = "Loaded data/dac.json:";
-      mount.innerHTML = `<pre style="font-size:10px;white-space:pre-wrap;color:#94a3b8;">${JSON.stringify(dacRaw, null, 2)}</pre>`;
+      mount.innerHTML = `<pre style="font-size:10px;white-space:pre-wrap;color:var(--muted);">${JSON.stringify(dacRaw, null, 2)}</pre>`;
       return;
     }
 

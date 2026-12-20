@@ -24,6 +24,14 @@ from engine.ship_loader import (
     load_ship_template,
     save_custom_ship,
 )
+from engine.skin_loader import (
+    SkinTemplate,
+    delete_custom_skin,
+    load_skin_catalog,
+    load_skin_template,
+    save_custom_skin,
+    skin_to_dict,
+)
 from server.room_manager import RoomManager
 
 BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
@@ -88,6 +96,66 @@ async def shipbuilder_page() -> FileResponse:
 @app.get("/scenariobuilder")
 async def scenariobuilder_page() -> FileResponse:
     return FileResponse(WEB_DIR / "scenariobuilder.html")
+
+
+@app.get("/skinbuilder")
+async def skinbuilder_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "skinbuilder.html")
+
+
+# ---------------------------------------------------------------------------
+# UI Skin Catalog & Designer REST API
+# ---------------------------------------------------------------------------
+
+@app.get("/api/skins")
+async def list_skins() -> dict[str, Any]:
+    """List all built-in and custom species UI skins from data/skins/."""
+    catalog = load_skin_catalog()
+    return {"skins": [skin_to_dict(tpl, src) for tpl, src in catalog.values()]}
+
+
+@app.post("/api/skins/validate")
+async def validate_skin(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        tpl = SkinTemplate.model_validate(payload)
+    except ValidationError as exc:
+        return {"valid": False, "errors": exc.errors(include_context=False)}
+    return {"valid": True, "skin_id": tpl.skin_id, "name": tpl.name, "species": tpl.species}
+
+
+@app.get("/api/skins/{skin_id}")
+async def get_skin(skin_id: str) -> dict[str, Any]:
+    try:
+        tpl, src = load_skin_template(skin_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return skin_to_dict(tpl, src)
+
+
+@app.post("/api/skins")
+async def create_or_update_skin(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        tpl = SkinTemplate.model_validate(payload)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors(include_context=False)) from exc
+    saved_path = save_custom_skin(tpl)
+    return {
+        "saved": True,
+        "skin_id": tpl.skin_id,
+        "path": str(saved_path),
+        "skin": skin_to_dict(tpl, "custom"),
+    }
+
+
+@app.delete("/api/skins/{skin_id}")
+async def remove_custom_skin(skin_id: str) -> dict[str, Any]:
+    try:
+        deleted = delete_custom_skin(skin_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not deleted:
+        raise HTTPException(status_code=404, detail=f"Custom skin {skin_id!r} not found.")
+    return {"deleted": True, "skin_id": skin_id.strip().lower()}
 
 
 # ---------------------------------------------------------------------------

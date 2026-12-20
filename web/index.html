@@ -5,139 +5,87 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SFB Tactical Engine</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/theme.css" />
+  <script src="/static/theme.js"></script>
   <style>
-    :root {
-      --bg: #0b1120; --panel: #111827; --border: #1e293b;
-      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
-      --danger: #f87171; --ok: #34d399; --warn: #fbbf24; --purple: #c084fc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--bg); color: var(--text);
-      display: grid; grid-template-columns: 1fr 430px; height: 100vh; overflow: hidden;
-    }
-    #map-container { position: relative; overflow: hidden; background: radial-gradient(circle, #0f172a 0%, #060a14 100%); }
-    svg#hex-map { width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    /* Page-specific layout only - all colors & components come from theme.css */
+    #map-container { position: relative; overflow: hidden; }
+    svg#hex-map { width: 100%; height: 100%; cursor: grab; touch-action: none; display: block; }
     svg#hex-map:active { cursor: grabbing; }
-    .hex-cell { fill: rgba(15, 23, 42, 0.45); stroke: #1e293b; stroke-width: 1; }
-    .hex-cell:hover { fill: rgba(56, 189, 248, 0.15); }
-    .hex-cell.lof { fill: rgba(250, 204, 21, 0.25); stroke: #facc15; }
-    .hex-label { fill: #475569; font-size: 9px; text-anchor: middle; pointer-events: none; user-select: none; }
-    aside#console {
-      background: var(--panel); border-left: 1px solid var(--border);
-      padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
-    }
-    .card { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
-    .card h3 {
-      margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase;
-      color: var(--accent); letter-spacing: 0.08em;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .field { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; gap: 8px; }
-    .field input[type="number"] { width: 78px; }
-    .field select { max-width: 195px; }
     .wpn-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; }
     .wpn-row select { font-size: 10px; padding: 2px 4px; max-width: 145px; }
     .ship-group-head {
       font-size: 10px; font-weight: bold; color: var(--accent);
-      margin: 6px 0 3px 0; padding-bottom: 2px; border-bottom: 1px solid #1e293b;
+      margin: 6px 0 3px 0; padding-bottom: 2px; border-bottom: 1px solid var(--border);
     }
-    .subhead { font-size: 10px; text-transform: uppercase; color: var(--warn); margin: 8px 0 4px 0; letter-spacing: 0.06em; }
-    button, select, input[type="number"], input[type="text"] {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      border-radius: 4px; padding: 5px 7px; font-family: inherit; font-size: 12px;
-    }
-    button { cursor: pointer; }
-    button:hover:not(:disabled) { border-color: var(--accent); }
-    button.primary { background: #0369a1; border-color: #38bdf8; }
-    button.ok-btn { background: #065f46; border-color: #34d399; }
-    button.warn-btn { background: #78350f; border-color: var(--warn); color: #fef3c7; }
-    button.danger-btn { background: #7f1d1d; border-color: var(--danger); color: #fee2e2; }
-    button.purple-btn { background: #4c1d95; border-color: var(--purple); color: #f3e8ff; }
-    button.small { font-size: 10px; padding: 3px 6px; }
-    button.chip { font-size: 10px; padding: 2px 7px; border-radius: 999px; color: var(--muted); }
-    button.chip.active { background: #0369a1; border-color: var(--accent); color: #f8fafc; }
-    button.sh-btn { font-size: 10px; padding: 3px 7px; min-width: 48px; }
-    button.sh-btn.dropped { background: #7f1d1d; border-color: var(--danger); color: #fecaca; text-decoration: line-through; }
-    button:disabled { opacity: 0.35; cursor: not-allowed; }
-    a.nav-link { color: var(--accent); text-decoration: none; font-size: 10px; }
-    a.nav-link:hover { text-decoration: underline; }
-    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-right: 6px; }
-    .status-dot.connected { background: var(--ok); }
-    .err { color: var(--danger); font-size: 11px; margin-top: 6px; }
-    .hidden { display: none; }
-
-    /* Visual SSD */
-    #ssd-container { background: #060a14; border: 1px solid #1e293b; border-radius: 4px; padding: 6px; overflow-x: auto; }
-    svg#ssd-svg { width: 100%; height: auto; display: block; }
-
-    /* Combat Log */
+    #lobby-panel { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
     #event-log { font-size: 11px; color: var(--muted); max-height: 220px; overflow-y: auto; line-height: 1.5; margin-top: 6px; }
-    .log-row { padding: 2px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.5); }
-    .log-ts { color: #64748b; margin-right: 4px; }
-    .log-badge {
-      display: inline-block; font-size: 9px; padding: 0 4px; border-radius: 3px;
-      margin-right: 5px; font-weight: bold; vertical-align: middle;
-    }
-    .b-EAF, .b-SPEED, .b-SHUTTLE, .b-TRANSPORTER, .b-LAB { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
-    .b-MOVE, .b-DRONE_MOVE, .b-MANEUVER, .b-TRACTOR { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
-    .b-FIRE_SHOT, .b-FIRE_LOCK, .b-DRONE_LAUNCH, .b-ACTIVITY_LOCK { background: rgba(251, 191, 36, 0.18); color: var(--warn); }
-    .b-DAMAGE, .b-DRONE_IMPACT, .b-SHIELD { background: rgba(248, 113, 113, 0.22); color: var(--danger); }
-    .b-SYSTEM, .b-TURN, .b-GAME_OVER, .b-DRONE_INERT, .b-REPAIR { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
-
-    @media (max-width: 900px) {
-      body { grid-template-columns: 1fr; grid-template-rows: 1fr 380px; }
-      aside#console { border-left: none; border-top: 1px solid var(--border); }
-    }
+    .tactical-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-strong); }
+    .tactical-block-title { font-weight: 600; margin-bottom: 4px; }
+    #console select.compact, #console input.compact { font-size: 11px; }
   </style>
 </head>
-<body>
-  <div id="map-container"><svg id="hex-map" viewBox="0 0 1100 720"></svg></div>
+<body class="app-shell" data-page="tactical">
+  <aside id="dock" class="dock ui-scalable" data-zone="dock" data-zone-label="Extra Dock (opposite side)"></aside>
 
-  <aside id="console">
+  <div id="map-container" class="main-region map-surface"><svg id="hex-map" viewBox="0 0 1100 720"></svg></div>
+
+  <aside id="console" class="side-panel ui-scalable" data-zone="console" data-zone-label="Control Column">
+    <header class="topbar">
+      <span class="brand">
+        <svg width="16" height="16" viewBox="0 0 32 32"><polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        SFB Tactical
+      </span>
+      <span class="toolbar">
+        <nav class="app-nav">
+          <a data-nav="tactical" href="/">Tactical</a>
+          <a data-nav="shipbuilder" href="/shipbuilder">Ships</a>
+          <a data-nav="scenariobuilder" href="/scenariobuilder">Scenarios</a>
+          <a data-nav="skinbuilder" href="/skinbuilder">Skins</a>
+        </nav>
+        <button type="button" class="small" data-open-customizer title="Skins, colors &amp; layout">Customize</button>
+        <button id="btn-open-help" class="small primary" type="button" title="UI Guide &amp; Weapon Tables">? Help</button>
+      </span>
+    </header>
+
     <!-- Session & Match Lobby -->
-    <div class="card">
+    <div class="card" data-panel="session" data-panel-title="Session &amp; Lobby">
       <h3>
         <span><span id="conn-dot" class="status-dot"></span><span id="match-title">Session</span></span>
-        <span class="row" style="gap:6px;">
-          <a href="/shipbuilder" class="nav-link">Ships</a>
-          <a href="/scenariobuilder" class="nav-link">Scenarios</a>
-          <button id="btn-toggle-lobby" class="small">Lobby</button>
-          <button id="btn-reset-match" class="small" title="Reset match to Turn 1">Reset</button>
-          <button id="btn-end-game" class="btn-secondary" type="button">Propose End Game</button>
-          <button id="btn-open-help" class="small primary" type="button" title="UI Guide &amp; Weapon Tables">? Help</button>
+        <span class="row" style="gap:4px;">
+          <button id="btn-toggle-lobby" class="small" type="button">Lobby</button>
+          <button id="btn-reset-match" class="small" type="button" title="Reset match to Turn 1">Reset</button>
+          <button id="btn-end-game" class="small" type="button">Propose End Game</button>
         </span>
       </h3>
 
       <!-- Collapsible Match Lobby -->
-      <div id="lobby-panel" class="hidden" style="border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:8px;">
-        <div class="subhead" style="margin-top:0;">Saved Matches</div>
-        <div class="row" style="margin-bottom:6px;">
-          <select id="lobby-match-select" style="flex:1;font-size:11px;"></select>
-          <button id="btn-join-match" class="small primary">Join</button>
+      <div id="lobby-panel" class="hidden">
+        <div class="subhead">Saved Matches</div>
+        <div class="row mb">
+          <select id="lobby-match-select" class="grow compact"></select>
+          <button id="btn-join-match" class="small primary" type="button">Join</button>
         </div>
         <div class="subhead">New Scenario Match</div>
-        <div class="row" style="margin-bottom:4px;">
-          <input id="lobby-new-id" type="text" placeholder="match-id" style="width:115px;font-size:11px;" />
-          <select id="lobby-scen-select" style="flex:1;font-size:11px;"></select>
-          <button id="btn-create-match" class="small ok-btn">Launch</button>
+        <div class="row mb-4">
+          <input id="lobby-new-id" type="text" placeholder="match-id" class="compact" style="width:115px;" />
+          <select id="lobby-scen-select" class="grow compact"></select>
+          <button id="btn-create-match" class="small ok-btn" type="button">Launch</button>
         </div>
         <div id="lobby-msg" class="err"></div>
       </div>
 
-      <div class="row" style="margin-bottom:6px;">
-        <select id="role-select" style="flex:1;"></select>
-        <select id="active-unit-select" class="hidden" style="flex:1;"></select>
+      <div class="row mb">
+        <select id="role-select" class="grow"></select>
+        <select id="active-unit-select" class="grow hidden"></select>
       </div>
-      <div id="turn-info" style="font-size:12px;">Connecting...</div>
+      <div id="turn-info">Connecting...</div>
     </div>
 
     <!-- Phase 1: Energy Allocation, EW, Cloak, DC & Tractor -->
-    <div id="eaf-card" class="card hidden">
+    <div id="eaf-card" class="card hidden" data-panel="eaf" data-panel-title="Phase 1 · Energy Allocation">
       <h3>Phase 1 &middot; Energy Allocation (B3.1)</h3>
-      <div id="eaf-budget" style="font-size:11px;color:var(--muted);margin-bottom:6px;"></div>
+      <div id="eaf-budget" class="text-sm text-muted mb-6"></div>
       <div class="field"><label>Warp Movement</label><input id="eaf-warp" type="number" min="0" max="45" value="10" /></div>
       <div class="field"><label>Impulse Movement (0-1)</label><input id="eaf-imp" type="number" min="0" max="1" value="0" /></div>
       <div class="field"><label>Phaser Capacitor</label><input id="eaf-ph" type="number" min="0" max="16" value="6" /></div>
@@ -156,26 +104,26 @@
           <option value="OFF">OFF (0)</option>
         </select>
       </div>
-      <div id="eaf-cloak-row" class="field hidden" style="color:var(--purple);">
-        <label id="eaf-cloak-label" for="eaf-cloak">Engage Cloak (G13.0)</label>
+      <div id="eaf-cloak-row" class="field hidden">
+        <label id="eaf-cloak-label" for="eaf-cloak" class="text-purple">Engage Cloak (G13.0)</label>
         <input id="eaf-cloak" type="checkbox" />
       </div>
       <div class="subhead">Heavy &amp; Plasma Weapons (E3 / E4 / FP)</div>
       <div id="eaf-heavy-weapons"></div>
-      <div class="row" style="margin-top:8px;"><button id="btn-lock-eaf" class="primary">Lock Energy Allocation</button></div>
+      <div class="row mt-8"><button id="btn-lock-eaf" class="primary" type="button">Lock Energy Allocation</button></div>
       <div id="eaf-status" class="err"></div>
     </div>
 
     <!-- Phase 6A: Movement & HET -->
-    <div id="move-card" class="card hidden">
+    <div id="move-card" class="card hidden" data-panel="move" data-panel-title="6A · Movement &amp; HET">
       <h3>6A &middot; Movement &amp; HET (C1.313 / C6.0)</h3>
-      <div id="move-meta" style="font-size:11px;color:var(--muted);margin-bottom:6px;"></div>
+      <div id="move-meta" class="text-sm text-muted mb-6"></div>
       <div class="row">
-        <button data-move="TURN_LEFT">&#8630; Turn L</button>
-        <button data-move="FORWARD" class="primary">&uarr; Fwd</button>
-        <button data-move="TURN_RIGHT">&#8631; Turn R</button>
-        <button data-move="SLIP_LEFT">&#8598; Slip L</button>
-        <button data-move="SLIP_RIGHT">&#8599; Slip R</button>
+        <button data-move="TURN_LEFT" type="button">&#8630; Turn L</button>
+        <button data-move="FORWARD" class="primary" type="button">&uarr; Fwd</button>
+        <button data-move="TURN_RIGHT" type="button">&#8631; Turn R</button>
+        <button data-move="SLIP_LEFT" type="button">&#8598; Slip L</button>
+        <button data-move="SLIP_RIGHT" type="button">&#8599; Slip R</button>
       </div>
       <div class="subhead">High Energy Turn (5 Reserve Power)</div>
       <div class="row">
@@ -187,163 +135,163 @@
           <option value="E">Facing E</option>
           <option value="F">Facing F</option>
         </select>
-        <button id="btn-het" class="warn-btn">Execute HET (5)</button>
+        <button id="btn-het" class="warn-btn" type="button">Execute HET (5)</button>
       </div>
     </div>
 
     <!-- Phase 6B: Impulse Activity (Drone & Plasma Launches) -->
-    <div id="activity-card" class="card hidden">
+    <div id="activity-card" class="card hidden" data-panel="activity" data-panel-title="6B · Seeking Launch">
       <h3>6B &middot; Seeking Launch (A4.3 / FP0.0)</h3>
-      <div id="rack-list" style="font-size:11px;margin-bottom:8px;line-height:1.6;"></div>
-      <div class="row" style="margin-bottom:6px;">
-        <button id="btn-launch-commit" class="primary">Lock Launches</button>
-        <button id="btn-activity-pass">Pass 6B</button>
+      <div id="rack-list" class="text-sm" style="margin-bottom:8px;line-height:1.6;"></div>
+      <div class="row mb">
+        <button id="btn-launch-commit" class="primary" type="button">Lock Launches</button>
+        <button id="btn-activity-pass" type="button">Pass 6B</button>
       </div>
-      <div id="activity-status" style="font-size:11px;color:var(--muted);"></div>
+      <div id="activity-status" class="text-sm text-muted"></div>
     </div>
 
     <!-- Phase 6D: Direct Fire, Plasma Bolts & ADD Point Defense -->
-    <div id="fire-card" class="card hidden">
+    <div id="fire-card" class="card hidden" data-panel="fire" data-panel-title="6D · Direct Fire">
       <h3>6D &middot; Direct-Fire, Bolts &amp; PD (B2.4 / E7.0)</h3>
       <div id="weapon-list" style="margin-bottom:8px;"></div>
-      <div class="row" style="margin-bottom:6px;">
-        <button id="btn-fire-commit" class="primary">Lock Selected Fire</button>
-        <button id="btn-pass-commit">Lock Pass</button>
+      <div class="row mb">
+        <button id="btn-fire-commit" class="primary" type="button">Lock Selected Fire</button>
+        <button id="btn-pass-commit" type="button">Lock Pass</button>
       </div>
-      <div class="field" style="margin-top:6px;">
+      <div class="field mt-6">
         <label>Auto-Pass Range &gt;</label>
         <input id="autopass-range" type="number" min="0" max="50" placeholder="Off" />
       </div>
-      <div id="barrier-status" style="font-size:11px;color:var(--muted);"></div>
+      <div id="barrier-status" class="text-sm text-muted"></div>
     </div>
 
-    <!-- Tactical Controls: Maneuvers, Cloak, Tractors, Shuttles, Transporters, Labs, Shields & Repair -->
-    <div id="tactical-card" class="card hidden">
+    <!-- Tactical Controls -->
+    <div id="tactical-card" class="card hidden" data-panel="tactical" data-panel-title="Tactical Controls">
       <h3>Tactical Controls</h3>
-      <div id="reserve-readout" style="font-size:11px;color:var(--ok);margin-bottom:6px;"></div>
-      <div class="row" style="margin-bottom:6px;">
-        <button id="btn-em-decel" class="danger-btn small">Emergency Decel (&rarr; Spd 0)</button>
-        <button id="btn-erratic" class="primary small">Erratic (C10.0)</button>
-        <button id="btn-decloak" class="purple-btn small hidden">Decloak Now (G13.2)</button>
+      <div id="reserve-readout" class="text-sm text-ok mb-6"></div>
+      <div class="row mb">
+        <button id="btn-em-decel" class="danger-btn small" type="button">Emergency Decel (&rarr; Spd 0)</button>
+        <button id="btn-erratic" class="primary small" type="button">Erratic (C10.0)</button>
+        <button id="btn-decloak" class="purple-btn small hidden" type="button">Decloak Now (G13.2)</button>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <input id="midturn-speed-input" type="number" min="0" max="31" placeholder="New Spd" style="width:82px;font-size:11px;" />
-        <button id="btn-change-speed" class="warn-btn small">Change Spd (C12.0)</button>
+        <input id="midturn-speed-input" type="number" min="0" max="31" placeholder="New Spd" class="compact" style="width:82px;" />
+        <button id="btn-change-speed" class="warn-btn small" type="button">Change Spd (C12.0)</button>
       </div>
 
       <!-- Tractor Beam Controls (G7.0) -->
       <div id="tractor-section">
-        <div class="subhead" style="margin-top:4px;">Tractor Beam (G7.0 &middot; Max R3)</div>
-        <div id="tractor-status" style="font-size:11px;color:var(--accent);margin-bottom:4px;"></div>
-        <div id="tractor-lock-row" class="row" style="margin-bottom:4px;">
-          <select id="tractor-target-select" style="flex:1;font-size:11px;"></select>
-          <input id="tractor-power-input" type="number" min="1" max="20" value="1" style="width:48px;font-size:11px;" title="Tractor Power" />
-          <button id="btn-tractor-lock" class="primary small">Lock</button>
+        <div class="subhead">Tractor Beam (G7.0 &middot; Max R3)</div>
+        <div id="tractor-status" class="text-sm text-accent mb-4"></div>
+        <div id="tractor-lock-row" class="row mb-4">
+          <select id="tractor-target-select" class="grow compact"></select>
+          <input id="tractor-power-input" type="number" min="1" max="20" value="1" class="compact" style="width:48px;" title="Tractor Power" />
+          <button id="btn-tractor-lock" class="primary small" type="button">Lock</button>
         </div>
-        <div id="tractor-release-row" class="row hidden" style="margin-bottom:4px;">
-          <button id="btn-tractor-release" class="warn-btn small">Release Tractor</button>
+        <div id="tractor-release-row" class="row hidden mb-4">
+          <button id="btn-tractor-release" class="warn-btn small" type="button">Release Tractor</button>
         </div>
-        <div id="tractor-break-row" class="row hidden" style="margin-bottom:4px;">
-          <input id="tractor-break-power" type="number" min="2" max="20" value="2" style="width:54px;font-size:11px;" title="Break-Free Power" />
-          <button id="btn-tractor-break" class="danger-btn small">Break Free (G7.3)</button>
+        <div id="tractor-break-row" class="row hidden mb-4">
+          <input id="tractor-break-power" type="number" min="2" max="20" value="2" class="compact" style="width:54px;" title="Break-Free Power" />
+          <button id="btn-tractor-break" class="danger-btn small" type="button">Break Free (G7.3)</button>
         </div>
       </div>
 
       <!-- Shuttle Bay & Wild Weasel Controls (J1.0 / J3.0) -->
       <div id="shuttle-section">
-        <div class="subhead" style="margin-top:6px;">Shuttle Bay &amp; Wild Weasel (J1.0 / J3.0)</div>
-        <div id="shuttle-status" style="font-size:11px;color:var(--purple);margin-bottom:4px;"></div>
-        <div id="shuttle-launch-row" class="row" style="margin-bottom:4px;">
-          <select id="shuttle-type-select" style="flex:1;font-size:11px;">
+        <div class="subhead">Shuttle Bay &amp; Wild Weasel (J1.0 / J3.0)</div>
+        <div id="shuttle-status" class="text-sm text-purple mb-4"></div>
+        <div id="shuttle-launch-row" class="row mb-4">
+          <select id="shuttle-type-select" class="grow compact">
             <option value="WILD_WEASEL">Wild Weasel (2 pwr)</option>
             <option value="SUICIDE">Suicide Shuttle (18dmg)</option>
             <option value="ADMIN">Admin Shuttle (Spd 6)</option>
             <option value="SCATTER_PACK">Scatter-Pack (J5.0 &middot; 6 Drones)</option>
           </select>
-          <select id="shuttle-target-select" class="hidden" style="flex:1;font-size:11px;"></select>
-          <button id="btn-launch-shuttle" class="purple-btn small">Launch</button>
+          <select id="shuttle-target-select" class="grow compact hidden"></select>
+          <button id="btn-launch-shuttle" class="purple-btn small" type="button">Launch</button>
         </div>
-        <div id="weasel-cancel-row" class="row hidden" style="margin-bottom:4px;">
-          <button id="btn-cancel-weasel" class="warn-btn small">Cancel Wild Weasel (Restore FC)</button>
+        <div id="weasel-cancel-row" class="row hidden mb-4">
+          <button id="btn-cancel-weasel" class="warn-btn small" type="button">Cancel Wild Weasel (Restore FC)</button>
         </div>
       </div>
 
       <!-- Transporters: Hit-and-Run Raids & T-Bombs (G8.0 / D7.8 / M2.0) -->
       <div id="transporter-section">
-        <div class="subhead" style="margin-top:6px;">Transporters &middot; Raids &amp; T-Bombs (G8.0 &middot; Max R5)</div>
-        <div id="transporter-status" style="font-size:11px;color:var(--warn);margin-bottom:4px;"></div>
-        <div class="row" style="margin-bottom:4px;">
-          <select id="hnr-target-select" style="flex:1;font-size:11px;" title="Raid Target Ship"></select>
-          <select id="hnr-system-select" style="flex:1;font-size:11px;" title="Target System"></select>
-          <button id="btn-hnr-raid" class="danger-btn small">Raid</button>
+        <div class="subhead">Transporters &middot; Raids &amp; T-Bombs (G8.0 &middot; Max R5)</div>
+        <div id="transporter-status" class="text-sm text-warn mb-4"></div>
+        <div class="row mb-4">
+          <select id="hnr-target-select" class="grow compact" title="Raid Target Ship"></select>
+          <select id="hnr-system-select" class="grow compact" title="Target System"></select>
+          <button id="btn-hnr-raid" class="danger-btn small" type="button">Raid</button>
         </div>
-        <div class="row" style="margin-bottom:4px;">
-          <input id="tbomb-hex-input" type="text" maxlength="4" placeholder="Hex (click map)" style="flex:1;font-size:11px;" />
-          <button id="btn-lay-tbomb" class="warn-btn small">Lay T-Bomb (10d)</button>
+        <div class="row mb-4">
+          <input id="tbomb-hex-input" type="text" maxlength="4" placeholder="Hex (click map)" class="grow compact" />
+          <button id="btn-lay-tbomb" class="warn-btn small" type="button">Lay T-Bomb (10d)</button>
         </div>
       </div>
 
       <!-- Labs: Plasma Identification (G4.0) -->
       <div id="lab-section">
-        <div class="subhead" style="margin-top:6px;">Labs &middot; Plasma ID (G4.0)</div>
-        <div id="lab-status" style="font-size:11px;color:var(--purple);margin-bottom:4px;"></div>
-        <div class="row" style="margin-bottom:4px;">
-          <select id="lab-target-select" style="flex:1;font-size:11px;"></select>
-          <button id="btn-lab-scan" class="purple-btn small">Scan (G4.0)</button>
+        <div class="subhead">Labs &middot; Plasma ID (G4.0)</div>
+        <div id="lab-status" class="text-sm text-purple mb-4"></div>
+        <div class="row mb-4">
+          <select id="lab-target-select" class="grow compact"></select>
+          <button id="btn-lab-scan" class="purple-btn small" type="button">Scan (G4.0)</button>
         </div>
       </div>
 
-      <div class="subhead" style="margin-top:6px;">Voluntary Shield Drop / Raise</div>
+      <div class="subhead">Voluntary Shield Drop / Raise</div>
       <div id="shield-toggles" class="row"></div>
 
       <div id="repair-section" class="hidden">
-        <div class="subhead" style="margin-top:8px;">Damage Control &amp; Repair (G17.3)</div>
+        <div class="subhead">Damage Control &amp; Repair (G17.3)</div>
         <div class="row">
-          <select id="repair-target-select" style="flex:1;font-size:11px;"></select>
-          <button id="btn-repair" class="ok-btn small">Repair</button>
+          <select id="repair-target-select" class="grow compact"></select>
+          <button id="btn-repair" class="ok-btn small" type="button">Repair</button>
         </div>
       </div>
     </div>
 
     <!-- Visual SSD -->
-    <div class="card">
+    <div class="card" data-panel="ssd" data-panel-title="Visual SSD">
       <h3>
         <span>Visual SSD</span>
         <select id="ssd-unit-select" style="font-size:10px;padding:2px 5px;"></select>
       </h3>
-      <div id="ssd-container">
+      <div id="ssd-container" class="ssd-surface">
         <svg id="ssd-svg" viewBox="0 0 380 260"></svg>
       </div>
     </div>
 
     <!-- Arc & Shield Preview -->
-    <div class="card">
+    <div class="card" data-panel="arc" data-panel-title="Arc &amp; Shield Preview">
       <h3>Arc &amp; Shield Preview</h3>
-      <div class="row" style="margin-bottom:6px;">
+      <div class="row mb">
         <select id="arc-select">
           <option value="FA">FA</option><option value="FX">FX</option>
           <option value="LS">LS</option><option value="RS">RS</option>
           <option value="RA">RA</option><option value="360">360&deg;</option>
         </select>
-        <button id="btn-preview">Check Shot</button>
+        <button id="btn-preview" type="button">Check Shot</button>
       </div>
-      <div id="shot-readout" style="font-size:11px;color:var(--muted);">Click a ship or seeking weapon to preview LoF.</div>
+      <div id="shot-readout" class="text-sm text-muted">Click a ship or seeking weapon to preview LoF.</div>
     </div>
 
     <!-- Combat Log with Filters & Export -->
-    <div class="card">
+    <div class="card" data-panel="log" data-panel-title="Combat Log">
       <h3>
         <span>Combat Log</span>
         <span class="row" style="gap:4px;">
-          <button id="btn-full-log" class="small" title="Fetch full history from Turn 1">Full</button>
-          <button id="btn-download-log" class="small" title="Download projected log as .txt">.TXT</button>
+          <button id="btn-full-log" class="small" type="button" title="Fetch full history from Turn 1">Full</button>
+          <button id="btn-download-log" class="small" type="button" title="Download projected log as .txt">.TXT</button>
         </span>
       </h3>
       <div class="row" id="log-filters">
-        <button class="chip active" data-filter="ALL">All</button>
-        <button class="chip" data-filter="COMBAT">Combat</button>
-        <button class="chip" data-filter="MOVE">Moves</button>
-        <button class="chip" data-filter="SYS">EAF/Sys</button>
+        <button class="chip active" data-filter="ALL" type="button">All</button>
+        <button class="chip" data-filter="COMBAT" type="button">Combat</button>
+        <button class="chip" data-filter="MOVE" type="button">Moves</button>
+        <button class="chip" data-filter="SYS" type="button">EAF/Sys</button>
       </div>
       <div id="event-log"></div>
     </div>

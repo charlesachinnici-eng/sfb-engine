@@ -226,13 +226,13 @@ if (endGameBtn) {
   const TERRAIN_INFO = {
     PLANET: {
       title: "PLANET (P2.1)",
-      accent: "#93c5fd",
+      accent: "var(--planet-edge)",
       summary: "Impassable terrain — blocks movement and Line of Fire.",
       detail: "Ships cannot voluntarily enter; trapped ships with no escape suffer planetary impact.",
     },
     ASTEROID: {
       title: "ASTEROID HEX (P2.2)",
-      accent: "#d6d3d1",
+      accent: "var(--asteroid-edge)",
       summary: "Hazard on entry: 1d6 (5–6 = 4 dmg to S#1 / drones / plasma / shuttles).",
       detail: "Obscuration: +1 die-roll shift on direct fire into or through this hex.",
     },
@@ -248,20 +248,13 @@ if (endGameBtn) {
     if (!terrainTooltipEl) {
       terrainTooltipEl = document.createElement("div");
       terrainTooltipEl.id = "terrain-tooltip";
+      terrainTooltipEl.className = "map-hud";
       Object.assign(terrainTooltipEl.style, {
-        position: "absolute",
         display: "none",
         pointerEvents: "none",
         zIndex: "25",
         maxWidth: "270px",
-        padding: "7px 9px",
-        borderRadius: "6px",
-        background: "rgba(15, 23, 42, 0.96)",
-        border: "1px solid #334155",
-        boxShadow: "0 6px 18px rgba(0, 0, 0, 0.55)",
-        color: "#e2e8f0",
         fontSize: "11px",
-        lineHeight: "1.4",
       });
       container.appendChild(terrainTooltipEl);
     }
@@ -269,20 +262,11 @@ if (endGameBtn) {
     if (!terrainLegendEl) {
       terrainLegendEl = document.createElement("div");
       terrainLegendEl.id = "terrain-legend";
+      terrainLegendEl.className = "map-hud";
       Object.assign(terrainLegendEl.style, {
-        position: "absolute",
         left: "12px",
         bottom: "12px",
-        zIndex: "20",
         display: "none",
-        padding: "8px 10px",
-        borderRadius: "6px",
-        background: "rgba(15, 23, 42, 0.9)",
-        border: "1px solid #1e293b",
-        boxShadow: "0 4px 14px rgba(0, 0, 0, 0.45)",
-        color: "#e2e8f0",
-        fontSize: "10px",
-        lineHeight: "1.45",
         pointerEvents: "none",
       });
       container.appendChild(terrainLegendEl);
@@ -317,7 +301,7 @@ if (endGameBtn) {
     terrainTooltipEl.innerHTML =
       `<div style="font-weight:bold;color:${info.accent};margin-bottom:3px;">Hex ${code} · ${info.title}</div>` +
       `<div>${info.summary}</div>` +
-      `<div style="color:#94a3b8;margin-top:2px;font-size:10px;">${info.detail}</div>`;
+      `<div style="color:var(--muted);margin-top:2px;font-size:10px;">${info.detail}</div>`;
     terrainTooltipEl.style.display = "block";
     positionTerrainTooltip(evt);
   }
@@ -344,9 +328,9 @@ if (endGameBtn) {
       rows.push(
         `<div style="display:flex;align-items:center;gap:7px;margin-top:4px;">` +
           `<svg width="18" height="18" viewBox="0 0 18 18" style="flex:0 0 auto;">` +
-            `<circle cx="9" cy="9" r="7" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5" />` +
+            `<circle cx="9" cy="9" r="7" fill="var(--planet)" stroke="var(--planet-edge)" stroke-width="1.5" />` +
           `</svg>` +
-          `<span><strong style="color:#93c5fd;">Planet (${planetCount})</strong> · Blocks move &amp; LoF (P2.1)</span>` +
+          `<span><strong style="color:var(--planet-edge);">Planet (${planetCount})</strong> · Blocks move &amp; LoF (P2.1)</span>` +
         `</div>`
       );
     }
@@ -354,17 +338,17 @@ if (endGameBtn) {
       rows.push(
         `<div style="display:flex;align-items:center;gap:7px;margin-top:4px;">` +
           `<svg width="18" height="18" viewBox="0 0 18 18" style="flex:0 0 auto;">` +
-            `<circle cx="5" cy="6" r="2.1" fill="#78716c" stroke="#d6d3d1" stroke-width="0.6" />` +
-            `<circle cx="13" cy="6.5" r="2.1" fill="#78716c" stroke="#d6d3d1" stroke-width="0.6" />` +
-            `<circle cx="9" cy="12" r="2.8" fill="#78716c" stroke="#d6d3d1" stroke-width="0.6" />` +
+            `<circle cx="5" cy="6" r="2.1" fill="var(--asteroid)" stroke="var(--asteroid-edge)" stroke-width="0.6" />` +
+            `<circle cx="13" cy="6.5" r="2.1" fill="var(--asteroid)" stroke="var(--asteroid-edge)" stroke-width="0.6" />` +
+            `<circle cx="9" cy="12" r="2.8" fill="var(--asteroid)" stroke="var(--asteroid-edge)" stroke-width="0.6" />` +
           `</svg>` +
-          `<span><strong style="color:#d6d3d1;">Asteroid (${asteroidCount})</strong> · d6 5–6: 4dmg · +1 shift (P2.2)</span>` +
+          `<span><strong style="color:var(--asteroid-edge);">Asteroid (${asteroidCount})</strong> · d6 5–6: 4dmg · +1 shift (P2.2)</span>` +
         `</div>`
       );
     }
 
     terrainLegendEl.innerHTML =
-      `<div style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:#38bdf8;font-weight:bold;">Map Terrain (P2.0)</div>` +
+      `<div class="map-hud-title">Map Terrain (P2.0)</div>` +
       rows.join("");
     terrainLegendEl.style.display = "block";
   }
@@ -399,8 +383,7 @@ if (endGameBtn) {
     if (blocked) {
       const hexNote = planetHexes.length ? ` (${planetHexes.join(", ")})` : "";
       banners.push(
-        `<div style="margin-bottom:5px;padding:4px 6px;border-radius:4px;` +
-        `background:rgba(127,29,29,0.55);border:1px solid #f87171;color:#fecaca;font-weight:bold;">` +
+        `<div class="banner danger">` +
         `BLOCKED BY PLANET (P2.1)${hexNote} — Direct fire illegal` +
         `</div>`
       );
@@ -409,8 +392,7 @@ if (endGameBtn) {
     if (asteroidShift > 0) {
       const hexNote = asteroidHexes.length ? ` via ${asteroidHexes.join(", ")}` : "";
       banners.push(
-        `<div style="margin-bottom:5px;padding:4px 6px;border-radius:4px;` +
-        `background:rgba(120,53,15,0.45);border:1px solid #fbbf24;color:#fef3c7;">` +
+        `<div class="banner warn">` +
         `<strong>+${asteroidShift} Asteroid Shift (P2.2)</strong>${hexNote}` +
         `</div>`
       );
@@ -422,8 +404,8 @@ if (endGameBtn) {
         : `R${msg.range}`;
 
     const arcBadge = msg.in_arc
-      ? `<span style="color:#34d399;font-weight:bold;">IN ${escapeHtml(msg.arc)} ARC</span>`
-      : `<span style="color:#f87171;font-weight:bold;">OUT OF ${escapeHtml(msg.arc)} ARC</span>`;
+      ? `<span class="text-ok" style="font-weight:bold;">IN ${escapeHtml(msg.arc)} ARC</span>`
+      : `<span class="text-danger" style="font-weight:bold;">OUT OF ${escapeHtml(msg.arc)} ARC</span>`;
 
     const shieldText =
       msg.shield_hit != null
@@ -435,8 +417,8 @@ if (endGameBtn) {
     if (asteroidShift > 0) shiftParts.push(`Asteroid +${asteroidShift}`);
     const shiftLine =
       totalShift > 0
-        ? `<div>Total Shift: <strong style="color:#fbbf24;">+${totalShift}</strong> (${shiftParts.join(", ")})</div>`
-        : `<div>Total Shift: <span style="color:#94a3b8;">0</span></div>`;
+        ? `<div>Total Shift: <strong class="text-warn">+${totalShift}</strong> (${shiftParts.join(", ")})</div>`
+        : `<div>Total Shift: <span class="text-muted">0</span></div>`;
 
     shotReadout.innerHTML =
       banners.join("") +
@@ -487,11 +469,9 @@ if (endGameBtn) {
         if (lofHexes.has(code)) {
           poly.classList.add("lof");
           if (lofBlockedByPlanet) {
-            poly.style.fill = "rgba(248, 113, 113, 0.30)";
-            poly.style.stroke = "#f87171";
+            poly.classList.add("blocked");
           } else if (lofAsteroidHexes.has(code)) {
-            poly.style.fill = "rgba(251, 191, 36, 0.32)";
-            poly.style.stroke = "#fbbf24";
+            poly.classList.add("obscured");
           }
         }
 
@@ -505,11 +485,11 @@ if (endGameBtn) {
         if (tType === "PLANET") {
           gridG.appendChild(createSvgEl("circle", {
             cx: x, cy: y, r: HEX_R * 0.56,
-            fill: "#1d4ed8", stroke: "#93c5fd", "stroke-width": 1.6,
+            fill: "var(--planet)", stroke: "var(--planet-edge)", "stroke-width": 1.6,
             "pointer-events": "none",
           }));
           const pLbl = createSvgEl("text", {
-            x, y: y + 3, fill: "#eff6ff", "font-size": "7.5",
+            x, y: y + 3, fill: "var(--text-strong)", "font-size": "7.5",
             "text-anchor": "middle", "font-weight": "bold", "pointer-events": "none",
           });
           pLbl.textContent = "PLANET";
@@ -519,7 +499,7 @@ if (endGameBtn) {
           offsets.forEach(([ox, oy], idx) => {
             gridG.appendChild(createSvgEl("circle", {
               cx: x + ox, cy: y + oy, r: idx === 2 ? 3.2 : 2.3,
-              fill: "#78716c", stroke: "#d6d3d1", "stroke-width": 0.7,
+              fill: "var(--asteroid)", stroke: "var(--asteroid-edge)", "stroke-width": 0.7,
               "pointer-events": "none",
             }));
           });
@@ -556,7 +536,7 @@ if (endGameBtn) {
       if (!from || !to) return;
       beamG.appendChild(createSvgEl("line", {
         x1: from.x, y1: from.y, x2: to.x, y2: to.y,
-        stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4 3", opacity: 0.85,
+        stroke: "var(--accent)", "stroke-width": 2, "stroke-dasharray": "4 3", opacity: 0.85,
       }));
     });
 
@@ -585,37 +565,37 @@ if (endGameBtn) {
 
       if (d.unit_id === selectedTargetId) {
         g.appendChild(createSvgEl("circle", {
-          cx: 0, cy: 0, r: 10, fill: "none", stroke: "#facc15", "stroke-width": 1.4,
+          cx: 0, cy: 0, r: 10, fill: "none", stroke: "var(--highlight)", "stroke-width": 1.4,
         }));
       }
 
       if (d.weapon_type === "TBOMB") {
         g.appendChild(createSvgEl("polygon", {
           points: "0,-6 6,0 0,6 -6,0",
-          fill: "#fbbf24", stroke: "#78350f", "stroke-width": 1.2,
+          fill: "var(--warn)", stroke: "var(--bg-deep)", "stroke-width": 1.2,
         }));
       } else if (d.weapon_type === "WILD_WEASEL") {
         g.appendChild(createSvgEl("circle", {
-          cx: 0, cy: 0, r: 5.5, fill: "#c084fc", stroke: "#f3e8ff", "stroke-width": 1.1,
+          cx: 0, cy: 0, r: 5.5, fill: "var(--purple)", stroke: "var(--text-strong)", "stroke-width": 1.1,
         }));
       } else if (PLASMA_TYPES.has(d.weapon_type)) {
         g.appendChild(createSvgEl("circle", {
           cx: 0, cy: 0, r: 6.2,
-          fill: d.is_pseudo ? "#94a3b8" : "#f97316",
-          stroke: "#fef3c7", "stroke-width": 1.2,
+          fill: d.is_pseudo ? "var(--muted)" : "var(--plasma)",
+          stroke: "var(--text-strong)", "stroke-width": 1.2,
           "stroke-dasharray": d.is_pseudo ? "2 2" : "",
         }));
       } else {
         g.appendChild(createSvgEl("polygon", {
           points: "7,0 -5,-4 -2,0 -5,4",
-          fill: d.color || "#fbbf24",
-          stroke: "#0f172a", "stroke-width": 0.9,
+          fill: d.color || "var(--warn)",
+          stroke: "var(--bg-deep)", "stroke-width": 0.9,
           transform: `rotate(${angle})`,
         }));
       }
 
       const tag = createSvgEl("text", {
-        x: 0, y: -8, fill: "#fef3c7", "font-size": "7",
+        x: 0, y: -8, fill: "var(--warn-ink)", "font-size": "7",
         "text-anchor": "middle", "pointer-events": "none",
       });
       const shortLbl =
@@ -658,29 +638,29 @@ if (endGameBtn) {
       if (isActiveMover) {
         g.appendChild(createSvgEl("circle", {
           cx: 0, cy: 0, r: 14, fill: "none",
-          stroke: "#34d399", "stroke-width": 1.8, "stroke-dasharray": "4 2",
+          stroke: "var(--ok)", "stroke-width": 1.8, "stroke-dasharray": "4 2",
         }));
       }
       if (isSelected) {
         g.appendChild(createSvgEl("circle", {
-          cx: 0, cy: 0, r: 16, fill: "none", stroke: "#facc15", "stroke-width": 1.6,
+          cx: 0, cy: 0, r: 16, fill: "none", stroke: "var(--highlight)", "stroke-width": 1.6,
         }));
       } else if (isMineActive) {
         g.appendChild(createSvgEl("circle", {
-          cx: 0, cy: 0, r: 15.5, fill: "none", stroke: "#38bdf8", "stroke-width": 1.2, opacity: 0.75,
+          cx: 0, cy: 0, r: 15.5, fill: "none", stroke: "var(--accent)", "stroke-width": 1.2, opacity: 0.75,
         }));
       }
 
       g.appendChild(createSvgEl("polygon", {
         points: "11,0 -7,-6 -4,0 -7,6",
-        fill: u.color || "#38bdf8",
-        stroke: u.erratic_maneuvers ? "#fbbf24" : "#0f172a",
+        fill: u.color || "var(--accent)",
+        stroke: u.erratic_maneuvers ? "var(--warn)" : "var(--bg-deep)",
         "stroke-width": u.erratic_maneuvers ? 1.8 : 1.1,
         transform: `rotate(${angle})`,
       }));
 
       const lbl = createSvgEl("text", {
-        x: 0, y: -11, fill: "#f8fafc", "font-size": "8",
+        x: 0, y: -11, fill: "var(--text-strong)", "font-size": "8",
         "text-anchor": "middle", "font-weight": "bold", "pointer-events": "none",
       });
       lbl.textContent = `${u.unit_id} (S${u.speed})`;
@@ -770,6 +750,7 @@ if (endGameBtn) {
       roleSelect.innerHTML = factions.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
     }
     roleSelect.value = currentRole;
+    window.SFBTheme?.setFaction(currentRole);
     syncInviteRoleOptions();
     
     const mine = getMyUnits();
@@ -1222,9 +1203,7 @@ if (endGameBtn) {
     const btnSD = document.createElement("button");
     btnSD.id = "btn-self-destruct";
     btnSD.type = "button";
-    btnSD.className = "small";
-    btnSD.style.background = "#991b1b";
-    btnSD.style.color = "#fff";
+    btnSD.className = "small danger-btn";
     btnSD.textContent = "Arm Self-Destruct (G14.0)";
     btnSD.addEventListener("click", () => {
       const units = latestState?.units || [];
@@ -1283,8 +1262,8 @@ if (endGameBtn) {
     }
 
     const abandonHtml = `
-    <div class="tactical-block" style="margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
-      <button id="btn-abandon-ship" type="button" style="background:#991b1b; color:#fff;">
+    <div class="tactical-block">
+      <button id="btn-abandon-ship" type="button" class="small danger-btn">
         Abandon Ship (G16.0)
       </button>
     </div>
@@ -1321,19 +1300,19 @@ if (endGameBtn) {
   const probeFired = Boolean(ship.private?.probe_fired_this_turn);
 
   const probeHtml = `
-    <div class="tactical-block" style="margin-top:8px; padding-top:8px; border-top:1px solid #334155;">
-      <div style="font-weight:600; margin-bottom:4px;">
+    <div class="tactical-block">
+      <div class="tactical-block-title">
         Probe Launcher (G5.0) — ${probesLeft} left ${probeFired ? "[FIRED]" : ""}
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <select id="probe-mode-select">
+      <div class="row">
+        <select id="probe-mode-select" class="compact">
           <option value="INFO">Info (Rng 20, 1 Res)</option>
           <option value="WEAPON">Weapon (Rng 5, 2 Res)</option>
         </select>
-        <select id="probe-target-select">
+        <select id="probe-target-select" class="compact">
           ${probeTargets.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("")}
         </select>
-        <button id="btn-launch-probe" type="button" ${probeFired || probesLeft <= 0 || !probeTargets.length ? "disabled" : ""}>
+        <button id="btn-launch-probe" type="button" class="small primary" ${probeFired || probesLeft <= 0 || !probeTargets.length ? "disabled" : ""}>
           Launch Probe
         </button>
       </div>
@@ -1463,7 +1442,7 @@ if (endGameBtn) {
       ssdSvg.innerHTML = "";
     if (!ship) return;
 
-    const addText = (x, y, text, fill = "#e2e8f0", size = 10, bold = false) => {
+    const addText = (x, y, text, fill = "var(--text)", size = 10, bold = false) => {
       const el = createSvgEl("text", { x, y, fill, "font-size": size });
       if (bold) el.setAttribute("font-weight", "bold");
       el.textContent = text;
@@ -1471,44 +1450,44 @@ if (endGameBtn) {
     };
 
     const drawBoxRow = (label, x, y, cur, max, fill) => {
-      addText(x, y + 9, label, "#94a3b8", 9);
+      addText(x, y + 9, label, "var(--muted)", 9);
       const startX = x + 68;
       for (let i = 0; i < Math.min(max, 24); i++) {
         const intact = i < cur;
         ssdSvg.appendChild(createSvgEl("rect", {
           x: startX + i * 11, y, width: 9, height: 10, rx: 1.5,
-          fill: intact ? fill : "#1e293b",
-          stroke: intact ? "#0f172a" : "#475569",
+          fill: intact ? fill : "var(--control)",
+          stroke: intact ? "var(--bg-deep)" : "var(--border-strong)",
           "stroke-width": 0.8,
         }));
       }
-      addText(startX + Math.min(max, 24) * 11 + 5, y + 9, `${cur}/${max}`, "#cbd5e1", 8.5);
+      addText(startX + Math.min(max, 24) * 11 + 5, y + 9, `${cur}/${max}`, "var(--text)", 8.5);
     };
 
-    addText(8, 16, `${ship.name} · ${ship.hex} (${ship.facing}) · Spd ${ship.speed}`, ship.color || "#38bdf8", 11, true);
+    addText(8, 16, `${ship.name} · ${ship.hex} (${ship.facing}) · Spd ${ship.speed}`, ship.color || "var(--accent)", 11, true);
     addText(
       8, 30,
       `Shields (${ship.shield_level}): ` + [1, 2, 3, 4, 5, 6].map((s) => `#${s}:${ship.shields?.[s] ?? 0}`).join(" "),
-      "#93c5fd", 9
+      "var(--planet-edge)", 9
     );
 
     let y = 42;
     Object.entries(ship.max_warp_engines || {}).forEach(([k, mx]) => {
-      drawBoxRow(k.replace("_", " "), 8, y, ship.warp_engines?.[k] ?? 0, mx, "#38bdf8");
+      drawBoxRow(k.replace("_", " "), 8, y, ship.warp_engines?.[k] ?? 0, mx, "var(--accent)");
       y += 14;
     });
-    drawBoxRow("Impulse", 8, y, ship.impulse_boxes ?? 0, ship.max_impulse_boxes ?? 0, "#fbbf24");
+    drawBoxRow("Impulse", 8, y, ship.impulse_boxes ?? 0, ship.max_impulse_boxes ?? 0, "var(--warn)");
     y += 14;
     if ((ship.max_battery_boxes ?? 0) > 0) {
-      drawBoxRow("Batteries", 8, y, ship.battery_boxes ?? 0, ship.max_battery_boxes ?? 0, "#34d399");
+      drawBoxRow("Batteries", 8, y, ship.battery_boxes ?? 0, ship.max_battery_boxes ?? 0, "var(--ok)");
       y += 14;
     }
-    drawBoxRow("Fwd Hull", 8, y, ship.systems?.fwd_hull ?? 0, ship.max_systems?.fwd_hull ?? 0, "#94a3b8");
+    drawBoxRow("Fwd Hull", 8, y, ship.systems?.fwd_hull ?? 0, ship.max_systems?.fwd_hull ?? 0, "var(--muted)");
     y += 14;
-    drawBoxRow("Aft Hull", 8, y, ship.systems?.aft_hull ?? 0, ship.max_systems?.aft_hull ?? 0, "#94a3b8");
+    drawBoxRow("Aft Hull", 8, y, ship.systems?.aft_hull ?? 0, ship.max_systems?.aft_hull ?? 0, "var(--muted)");
     y += 16;
 
-    addText(8, y + 8, "Weapons:", "#38bdf8", 9.5, true);
+    addText(8, y + 8, "Weapons:", "var(--accent)", 9.5, true);
     y += 14;
     const wpns = ship.weapons || [];
     wpns.forEach((w, idx) => {
@@ -1516,7 +1495,7 @@ if (endGameBtn) {
       const row = Math.floor(idx / 2);
       const wx = 8 + col * 184;
       const wy = y + row * 13;
-      const color = w.destroyed ? "#f87171" : w.fired_this_turn ? "#64748b" : "#34d399";
+      const color = w.destroyed ? "var(--danger)" : w.fired_this_turn ? "var(--dim)" : "var(--ok)";
       addText(wx, wy + 8, `${w.weapon_id} (${w.type}) ${w.destroyed ? "[X]" : w.arcs.join("/")}`, color, 8.5);
     });
 
@@ -1569,15 +1548,15 @@ if (endGameBtn) {
   const iProposed = proposals.includes(currentRole);
   const othersProposed = proposals.some((r) => r !== currentRole);
 
+  btn.classList.remove("warn-btn", "danger-btn");
   if (iProposed) {
     btn.textContent = "Cancel End-Game Offer";
-    btn.style.backgroundColor = "#b45309";
+    btn.classList.add("warn-btn");
   } else if (othersProposed) {
     btn.textContent = "Accept End Game";
-    btn.style.backgroundColor = "#dc2626";
+    btn.classList.add("danger-btn");
   } else {
     btn.textContent = "Propose End Game";
-    btn.style.backgroundColor = "";
   }
 }
 

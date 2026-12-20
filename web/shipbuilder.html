@@ -4,86 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SFB Shipbuilder &middot; SSD Editor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/theme.css" />
+  <script src="/static/theme.js"></script>
   <style>
-    :root {
-      --bg: #0b1120; --panel: #111827; --card: #0f172a; --border: #1e293b;
-      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
-      --danger: #f87171; --ok: #34d399; --warn: #fbbf24; --purple: #c084fc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--bg); color: var(--text);
-      display: grid; grid-template-columns: 1fr 420px; min-height: 100vh;
-    }
-    main { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    aside {
-      background: var(--panel); border-left: 1px solid var(--border);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
-    }
-    .topbar h1 { margin: 0; font-size: 14px; color: var(--accent); }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
-    .card h2 {
-      margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase;
-      color: var(--accent); letter-spacing: 0.08em;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
-    .field label { color: var(--muted); }
     .field input, .field select { width: 140px; }
-    input, select, button, textarea {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      border-radius: 4px; padding: 5px 7px; font-family: inherit; font-size: 12px;
-    }
-    button { cursor: pointer; }
-    button:hover:not(:disabled) { border-color: var(--accent); }
-    button.primary { background: #0369a1; border-color: var(--accent); }
-    button.ok-btn { background: #065f46; border-color: var(--ok); }
-    button.danger-btn { background: #7f1d1d; border-color: var(--danger); }
-    button.small { font-size: 10px; padding: 3px 6px; }
-    a.nav-link { color: var(--accent); text-decoration: none; font-size: 11px; }
-    a.nav-link:hover { text-decoration: underline; }
     .wpn-card {
-      border: 1px solid #1e293b; background: #111827; border-radius: 4px;
-      padding: 7px 8px; margin-bottom: 6px; font-size: 11px;
+      border: var(--border-w) solid var(--border); background: var(--card-alt);
+      border-radius: var(--radius-sm); padding: 7px 8px; margin-bottom: 6px; font-size: 11px;
     }
     .wpn-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 5px; }
     .arc-box { display: flex; gap: 6px; flex-wrap: wrap; font-size: 10px; color: var(--muted); }
     .arc-box label { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
-    textarea#json-preview {
-      flex: 1; min-height: 340px; width: 100%; resize: vertical;
-      background: #060a14; color: #93c5fd; font-size: 11px; line-height: 1.4;
-    }
-    .msg-ok { color: var(--ok); font-size: 11px; }
-    .msg-err { color: var(--danger); font-size: 11px; }
-    #ssd-preview { width: 100%; height: auto; background: #060a14; border: 1px solid #1e293b; border-radius: 4px; }
-    @media (max-width: 960px) {
-      body { grid-template-columns: 1fr; }
-      aside { border-left: none; border-top: 1px solid var(--border); }
-    }
+    #ssd-preview { width: 100%; height: auto; display: block; }
   </style>
 </head>
-<body>
-  <main>
-    <div class="topbar">
-      <h1>SFB Shipbuilder &middot; SSD Editor</h1>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<body class="app-shell" data-page="shipbuilder">
+  <main class="main-region ui-scalable" data-zone="main" data-zone-label="Editor Workspace">
+    <header class="topbar">
+      <span class="brand">
+        <svg width="16" height="16" viewBox="0 0 32 32"><polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        SFB Shipbuilder <span class="brand-sub">&middot; SSD Editor</span>
+      </span>
+      <span class="toolbar">
         <select id="template-select"></select>
-        <button id="btn-load-tpl" class="small">Load</button>
-        <button id="btn-new-tpl" class="small">+ New Ship</button>
-        <a id="nav-back-tactical" href="/" class="nav-link">&larr; Tactical Map</a>
-        <a href="/scenariobuilder" class="nav-link">Scenario Builder</a>
-      </div>
-    </div>
+        <button id="btn-load-tpl" class="small" type="button">Load</button>
+        <button id="btn-new-tpl" class="small" type="button">+ New Ship</button>
+        <nav class="app-nav">
+          <a id="nav-back-tactical" data-nav="tactical" href="/">Tactical</a>
+          <a data-nav="shipbuilder" href="/shipbuilder">Ships</a>
+          <a data-nav="scenariobuilder" href="/scenariobuilder">Scenarios</a>
+          <a data-nav="skinbuilder" href="/skinbuilder">Skins</a>
+        </nav>
+        <button type="button" class="small" data-open-customizer title="Skins, colors &amp; layout">Customize</button>
+        <button id="btn-open-help" class="small primary" type="button" title="UI Guide &amp; Weapon Tables">? Help</button>
+      </span>
+    </header>
 
-    <div class="grid2">
+    <div class="grid2" data-zone="sections" data-zone-label="Ship Sections">
       <!-- Identity & Hull -->
-      <div class="card">
+      <div class="card" data-panel="identity" data-panel-title="Identity &amp; Hull">
         <h2>Identity &amp; Hull</h2>
         <div class="field"><label>Ship ID</label><input id="ship-id" type="text" /></div>
         <div class="field"><label>Name</label><input id="ship-name" type="text" /></div>
@@ -96,7 +56,7 @@
       </div>
 
       <!-- Power & Secret Tracks -->
-      <div class="card">
+      <div class="card" data-panel="power" data-panel-title="Power &amp; Tracks">
         <h2>Power &amp; Tracks</h2>
         <div class="field"><label>Left Warp</label><input id="pwr-lwarp" type="number" min="0" max="60" /></div>
         <div class="field"><label>Center Warp</label><input id="pwr-cwarp" type="number" min="0" max="60" /></div>
@@ -110,7 +70,7 @@
       </div>
 
       <!-- Shields -->
-      <div class="card">
+      <div class="card" data-panel="shields" data-panel-title="Shields (1-6)">
         <h2>Shields (1&ndash;6)</h2>
         <div class="field"><label>Shield #1 (Fwd)</label><input id="sh-1" type="number" min="0" max="80" /></div>
         <div class="field"><label>Shield #2</label><input id="sh-2" type="number" min="0" max="80" /></div>
@@ -121,7 +81,7 @@
       </div>
 
       <!-- Hull & Systems -->
-      <div class="card">
+      <div class="card" data-panel="systems" data-panel-title="Hull &amp; Systems">
         <h2>Hull &amp; Systems</h2>
         <div class="field"><label>Fwd Hull</label><input id="sys-fhull" type="number" min="0" max="40" /></div>
         <div class="field"><label>Aft Hull</label><input id="sys-ahull" type="number" min="0" max="40" /></div>
@@ -137,31 +97,33 @@
     </div>
 
     <!-- Weapons Editor -->
-    <div class="card">
+    <div class="card" data-panel="weapons" data-panel-title="Weapons">
       <h2>
         <span>Weapons</span>
-        <button id="btn-add-wpn" class="small primary">+ Add Weapon</button>
+        <button id="btn-add-wpn" class="small primary" type="button">+ Add Weapon</button>
       </h2>
       <div id="weapons-list"></div>
     </div>
   </main>
 
-  <aside>
-    <div class="card" style="padding:8px;">
-      <svg id="ssd-preview" viewBox="0 0 380 180"></svg>
+  <aside class="side-panel ui-scalable" data-zone="side" data-zone-label="Preview &amp; JSON">
+    <div class="card" data-panel="ssd-preview" data-panel-title="SSD Summary">
+      <h2>SSD Summary</h2>
+      <div class="ssd-surface">
+        <svg id="ssd-preview" viewBox="0 0 380 180"></svg>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button id="btn-validate" class="primary">Validate</button>
-      <button id="btn-save" class="ok-btn">Save to data/ships</button>
+    <div class="card" data-panel="json" data-panel-title="Validate &amp; Save" style="display:flex;flex-direction:column;flex:1;gap:8px;">
+      <h2>Validate &amp; Save</h2>
+      <div class="row">
+        <button id="btn-validate" class="primary" type="button">Validate</button>
+        <button id="btn-save" class="ok-btn" type="button">Save to data/ships</button>
+      </div>
+      <div id="status-msg" class="msg-ok"></div>
+      <textarea id="json-preview" class="code" spellcheck="false"></textarea>
     </div>
-    <div id="status-msg" class="msg-ok"></div>
-    <textarea id="json-preview" spellcheck="false"></textarea>
   </aside>
 
-  <script>
-    const saved = sessionStorage.getItem("sfb_last_match");
-    if (saved) document.getElementById("nav-back-tactical").href = "/" + saved;
-  </script>
   <script src="/static/shipbuilder.js"></script>
   <script src="/static/help_drawer.js"></script>
 </body>

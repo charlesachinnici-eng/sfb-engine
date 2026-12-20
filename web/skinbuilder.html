@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFB Skin Designer &middot; Alien Species UI Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='%230b1120' stroke='%2338bdf8' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/theme.css" />
+  <script src="/static/theme.js"></script>
+  <style>
+    .field input[type="text"], .field select { width: 185px; }
+    .field input[type="range"] { width: 140px; }
+    .contrast-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .contrast-pill {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--card-alt);
+    }
+    .contrast-pill.pass { border-color: var(--ok); color: var(--ok); }
+    .contrast-pill.warn { border-color: var(--warn); color: var(--warn); }
+    .contrast-pill.fail { border-color: var(--danger); color: var(--danger); }
+
+    .token-groups {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+    }
+    .token-group h4 {
+      margin: 0 0 6px 0; font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--warn);
+      border-bottom: 1px solid var(--border); padding-bottom: 3px;
+    }
+    .designer-token-row {
+      display: grid; grid-template-columns: 1fr auto 78px; gap: 6px;
+      align-items: center; margin-bottom: 4px; font-size: 11px;
+    }
+    .designer-token-row label { color: var(--muted); }
+    .designer-token-row input[type="color"] {
+      width: 28px; height: 22px; padding: 0; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); background: none; cursor: pointer;
+    }
+    .designer-token-row input[type="text"] { width: 78px; font-size: 11px; padding: 2px 5px; }
+
+    /* Scoped live preview box */
+    #preview-stage {
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+      overflow: hidden;
+    }
+    #preview-stage .pv-map {
+      border: var(--border-w) solid var(--border); border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    #preview-stage svg { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body class="app-shell" data-page="skinbuilder">
+  <main class="main-region ui-scalable" data-zone="main" data-zone-label="Skin Designer Workspace">
+    <header class="topbar">
+      <span class="brand">
+        <svg width="16" height="16" viewBox="0 0 32 32"><polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        SFB Skin Designer <span class="brand-sub">&middot; Species UI Studio</span>
+      </span>
+      <span class="toolbar">
+        <select id="skin-select"></select>
+        <button id="btn-load-skin" class="small" type="button">Load</button>
+        <button id="btn-new-skin" class="small" type="button">+ New Skin</button>
+        <button id="btn-clone-skin" class="small" type="button" title="Duplicate current skin with a new ID">Clone</button>
+        <nav class="app-nav">
+          <a id="nav-back-tactical" data-nav="tactical" href="/">Tactical</a>
+          <a data-nav="shipbuilder" href="/shipbuilder">Ships</a>
+          <a data-nav="scenariobuilder" href="/scenariobuilder">Scenarios</a>
+          <a data-nav="skinbuilder" href="/skinbuilder">Skins</a>
+        </nav>
+        <button type="button" class="small" data-open-customizer title="Skins, colors &amp; layout">Customize</button>
+        <button id="btn-open-help" class="small primary" type="button" title="UI Guide &amp; Weapon Tables">? Help</button>
+      </span>
+    </header>
+
+    <div class="grid2" data-zone="meta" data-zone-label="Identity &amp; Styling">
+      <!-- Species Identity -->
+      <div class="card" data-panel="identity" data-panel-title="Species Identity">
+        <h2>Species Identity &amp; Faction</h2>
+        <div class="field"><label>Skin ID</label><input id="sk-id" type="text" placeholder="e.g. hydran" /></div>
+        <div class="field"><label>Display Name</label><input id="sk-name" type="text" placeholder="e.g. Hydran Kingdom" /></div>
+        <div class="field">
+          <label>Species</label>
+          <input id="sk-species" type="text" list="species-suggestions" placeholder="e.g. Hydran" />
+          <datalist id="species-suggestions">
+            <option value="Federation"></option>
+            <option value="Klingon"></option>
+            <option value="Romulan"></option>
+            <option value="Gorn"></option>
+            <option value="Kzinti"></option>
+            <option value="Tholian"></option>
+            <option value="Hydran"></option>
+            <option value="Lyran"></option>
+            <option value="Orion"></option>
+            <option value="Andromedan"></option>
+            <option value="ISC"></option>
+          </datalist>
+        </div>
+        <div class="field"><label>Description</label><input id="sk-desc" type="text" placeholder="Short theme summary" /></div>
+        <div class="field">
+          <label title="Comma-separated faction/role IDs for Auto-Faction skin matching">Empire Codes</label>
+          <input id="sk-empires" type="text" placeholder="e.g. HYDRAN, HYD" />
+        </div>
+      </div>
+
+      <!-- Geometry, Typography & Texture -->
+      <div class="card" data-panel="geometry" data-panel-title="Typography &amp; Shape">
+        <h2>Typography, Shape &amp; Texture</h2>
+        <div class="field"><label>Font Family</label><select id="sk-font"></select></div>
+        <div class="field"><label>Header Style</label><select id="sk-header-style"></select></div>
+        <div class="field">
+          <label>Header Casing</label>
+          <select id="sk-header-case">
+            <option value="upper">UPPERCASE</option>
+            <option value="normal">Title / Normal</option>
+          </select>
+        </div>
+        <div class="field"><label>Background Pattern</label><select id="sk-pattern"></select></div>
+        <div class="field">
+          <label>Corner Radius <span id="sk-radius-val" class="text-accent"></span></label>
+          <input id="sk-radius" type="range" min="0" max="20" step="1" />
+        </div>
+        <div class="field">
+          <label>Border Width <span id="sk-borderw-val" class="text-accent"></span></label>
+          <input id="sk-borderw" type="range" min="1" max="3" step="1" />
+        </div>
+        <div class="field">
+          <label>Panel Glow <span id="sk-glow-val" class="text-accent"></span></label>
+          <input id="sk-glow" type="range" min="0" max="24" step="2" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Palette Generator -->
+    <div class="card" data-panel="generator" data-panel-title="Quick Species Palette Generator">
+      <h2>
+        <span>Quick Species Palette Generator</span>
+        <span class="text-xs text-muted" style="font-weight:normal;">Seed a cohesive palette from 2 colors, then fine-tune below</span>
+      </h2>
+      <div class="row">
+        <label class="row text-sm text-muted">Surface Base <input id="gen-base" type="color" value="#0e1a2b" /></label>
+        <label class="row text-sm text-muted">Primary Accent <input id="gen-accent" type="color" value="#38bdf8" /></label>
+        <label class="row text-sm text-muted">Secondary / Warn <input id="gen-warn" type="color" value="#fbbf24" /></label>
+        <button id="btn-gen-palette" class="small primary" type="button">Generate Cohesive Palette</button>
+      </div>
+    </div>
+
+    <!-- Full Color Token Editor -->
+    <div class="card" data-panel="tokens" data-panel-title="Color Tokens">
+      <h2>
+        <span>Color Tokens</span>
+        <span class="row" style="gap:6px;">
+          <button id="btn-reset-tokens" class="small warn-btn" type="button">Reset Colors to Default</button>
+        </span>
+      </h2>
+      <div id="contrast-bar" class="contrast-bar"></div>
+      <div id="token-groups" class="token-groups"></div>
+    </div>
+  </main>
+
+  <aside class="side-panel ui-scalable" data-zone="side" data-zone-label="Live Preview &amp; Save">
+    <!-- Scoped Live Preview -->
+    <div class="card" data-panel="preview" data-panel-title="Live Skin Preview">
+      <h2>
+        <span>Live Skin Preview</span>
+        <button id="btn-live-tactical" class="small primary" type="button" title="Open the Tactical Map in a new tab with this draft skin applied live">Preview on Map &nearr;</button>
+      </h2>
+      <div id="preview-stage" class="skin-scope">
+        <div class="topbar" style="padding:6px 8px;">
+          <span class="brand" style="font-size:11px;">
+            <svg width="13" height="13" viewBox="0 0 32 32"><polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            <span id="pv-skin-title">Star Fleet Standard</span>
+          </span>
+          <span class="text-xs text-muted" id="pv-species-tag">Generic</span>
+        </div>
+
+        <div class="pv-map map-surface">
+          <svg id="pv-hex-svg" viewBox="0 0 340 120"></svg>
+        </div>
+
+        <div class="card" style="margin:0;">
+          <h3>
+            <span><span class="status-dot connected"></span>Phase 6D &middot; Direct Fire</span>
+            <button type="button" class="small primary">Lock Fire</button>
+          </h3>
+          <div class="field">
+            <label>Phaser Capacitor</label>
+            <input type="number" value="6" readonly style="width:60px;" />
+          </div>
+          <div class="row mb-4">
+            <button type="button" class="small primary">Primary</button>
+            <button type="button" class="small ok-btn">Ready</button>
+            <button type="button" class="small warn-btn">Warn</button>
+            <button type="button" class="small danger-btn">Alert</button>
+            <button type="button" class="small purple-btn">Cloak</button>
+          </div>
+          <div class="banner danger text-xs">BLOCKED BY PLANET (P2.1) &mdash; Direct fire illegal</div>
+          <div class="text-xs">
+            <div class="log-row"><span class="log-ts">T1.08</span><span class="log-badge b-MOVE">MOVE</span>CA Enterprise moves to 1409 (B)</div>
+            <div class="log-row"><span class="log-ts">T1.08</span><span class="log-badge b-FIRE_SHOT">FIRE</span>PH-1 hits D7 S#1 for 4 dmg</div>
+            <div class="log-row"><span class="log-ts">T1.08</span><span class="log-badge b-DAMAGE">DAMAGE</span>Shield #1 reduced to 20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validate, Save & JSON -->
+    <div class="card" data-panel="json" data-panel-title="Publish &amp; JSON" style="display:flex;flex-direction:column;flex:1;gap:8px;">
+      <h2>Publish &amp; JSON</h2>
+      <div class="row">
+        <button id="btn-validate" class="primary" type="button">Validate</button>
+        <button id="btn-save" class="ok-btn" type="button">Save to data/skins</button>
+        <button id="btn-delete" class="danger-btn small hidden" type="button">Delete Custom</button>
+      </div>
+      <div class="row">
+        <button id="btn-apply-json" class="small" type="button">Apply JSON</button>
+        <button id="btn-download-json" class="small" type="button">Download .json</button>
+        <button id="btn-use-now" class="small purple-btn" type="button" title="Save &amp; activate this skin across the whole app">Save &amp; Activate</button>
+      </div>
+      <div id="status-msg" class="msg-ok"></div>
+      <textarea id="json-preview" class="code" spellcheck="false"></textarea>
+    </div>
+  </aside>
+
+  <script src="/static/skinbuilder.js"></script>
+  <script src="/static/help_drawer.js"></script>
+</body>
+</html>

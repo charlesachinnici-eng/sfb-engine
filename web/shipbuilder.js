@@ -291,7 +291,7 @@
 
   function renderPreviewSvg(tpl) {
     ssdPreview.innerHTML = "";
-    const addText = (x, y, txt, fill = "#e2e8f0", size = 10, bold = false) => {
+    const addText = (x, y, txt, fill = "var(--text)", size = 10, bold = false) => {
       const el = document.createElementNS(SVG_NS, "text");
       el.setAttribute("x", x);
       el.setAttribute("y", y);
@@ -304,10 +304,10 @@
 
     const warpTotal = Object.values(tpl.power?.warp_engines || {}).reduce((a, b) => a + b, 0);
     const addCount = (tpl.weapons || []).filter((w) => w.type === "ADD").length;
-    addText(10, 18, `${tpl.name || "Ship"} (${tpl.empire || "Unknown"}) · Size ${tpl.size_class}`, "#38bdf8", 11, true);
-    addText(10, 34, `Warp: ${warpTotal} · Imp: ${tpl.power?.impulse ?? 0} · Bat: ${tpl.power?.batteries ?? 0}`, "#fbbf24", 9.5);
-    addText(10, 48, `Shields: ${[1, 2, 3, 4, 5, 6].map((s) => `#${s}:${tpl.shields?.[s] ?? 0}`).join(" ")}`, "#93c5fd", 9);
-    addText(10, 62, `Weapons: ${tpl.weapons?.length ?? 0} (ADD racks: ${addCount}) · BP: ${tpl.secret_tracks?.boarding_parties ?? 0} · TB: ${tpl.secret_tracks?.t_bombs ?? 0}`, "#34d399", 9);
+    addText(10, 18, `${tpl.name || "Ship"} (${tpl.empire || "Unknown"}) · Size ${tpl.size_class}`, "var(--accent)", 11, true);
+    addText(10, 34, `Warp: ${warpTotal} · Imp: ${tpl.power?.impulse ?? 0} · Bat: ${tpl.power?.batteries ?? 0}`, "var(--warn)", 9.5);
+    addText(10, 48, `Shields: ${[1, 2, 3, 4, 5, 6].map((s) => `#${s}:${tpl.shields?.[s] ?? 0}`).join(" ")}`, "var(--planet-edge)", 9);
+    addText(10, 62, `Weapons: ${tpl.weapons?.length ?? 0} (ADD racks: ${addCount}) · BP: ${tpl.secret_tracks?.boarding_parties ?? 0} · TB: ${tpl.secret_tracks?.t_bombs ?? 0}`, "var(--ok)", 9);
   }
 
   function syncJsonAndPreview() {

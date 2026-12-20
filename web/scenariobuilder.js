@@ -340,11 +340,11 @@
         if (tType === "PLANET") {
           gridG.appendChild(createSvgEl("circle", {
             cx: x, cy: y, r: HEX_R * 0.56,
-            fill: "#1d4ed8", stroke: "#93c5fd", "stroke-width": 1.6,
+            fill: "var(--planet)", stroke: "var(--planet-edge)", "stroke-width": 1.6,
             "pointer-events": "none",
           }));
           const pLbl = createSvgEl("text", {
-            x, y: y + 2.5, fill: "#eff6ff", "font-size": "6.5",
+            x, y: y + 2.5, fill: "var(--text-strong)", "font-size": "6.5",
             "text-anchor": "middle", "font-weight": "bold", "pointer-events": "none",
           });
           pLbl.textContent = "PLANET";
@@ -354,7 +354,7 @@
           offsets.forEach(([ox, oy], idx) => {
             gridG.appendChild(createSvgEl("circle", {
               cx: x + ox, cy: y + oy, r: idx === 2 ? 2.8 : 2.0,
-              fill: "#78716c", stroke: "#d6d3d1", "stroke-width": 0.65,
+              fill: "var(--asteroid)", stroke: "var(--asteroid-edge)", "stroke-width": 0.65,
               "pointer-events": "none",
             }));
           });
@@ -384,21 +384,21 @@
       if (isSelected) {
         g.appendChild(createSvgEl("circle", {
           cx: 0, cy: 0, r: HEX_R * 0.68,
-          fill: "none", stroke: "#facc15", "stroke-width": 1.5, "stroke-dasharray": "3 2",
+          fill: "none", stroke: "var(--highlight)", "stroke-width": 1.5, "stroke-dasharray": "3 2",
         }));
       }
 
       const shipPoly = createSvgEl("polygon", {
         points: "9,0 -6,-5 -3,0 -6,5",
-        fill: u.color || "#38bdf8",
-        stroke: "#0f172a",
+        fill: u.color || "var(--accent)",
+        stroke: "var(--bg-deep)",
         "stroke-width": 1,
         transform: `rotate(${angle})`,
       });
       g.appendChild(shipPoly);
 
       const tag = createSvgEl("text", {
-        x: 0, y: -9, fill: "#f8fafc", "font-size": "7.5",
+        x: 0, y: -9, fill: "var(--text-strong)", "font-size": "7.5",
         "text-anchor": "middle", "font-weight": "bold",
       });
       tag.textContent = u.unit_id;
